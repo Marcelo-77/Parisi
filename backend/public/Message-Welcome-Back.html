@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="screen-display-boot.js?v=20261124sideforce1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Double-Y Warehouse System - Message Welcome Back</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="warehouse-styles.css">
+  <link rel="stylesheet" href="pesquisa-styles.css">
+  <link rel="stylesheet" href="system-settings-styles.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    html, body.welcome-page {
+      height: 100%;
+      overflow: hidden;
+    }
+    body.welcome-page .container {
+      min-height: 100vh;
+      height: 100vh;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.welcome-page .header { flex: 0 0 auto; }
+    body.welcome-page .footer { display: none; }
+    body.welcome-page .main-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #eef4fb 0%, #f7fafc 55%, #f3f6fa 100%);
+      padding: 10px 16px 12px;
+    }
+    body.welcome-page .system-settings-main,
+    body.welcome-page .system-settings-section,
+    body.welcome-page .system-settings-white-panel {
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+    }
+    body.welcome-page .system-settings-white-panel > form {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      overflow: auto;
+    }
+
+    .welcome-intro {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 2px;
+    }
+    .welcome-intro-text { min-width: 0; }
+    .welcome-intro-text h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+    }
+    .welcome-intro-text h2 i {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.22);
+      flex: none;
+    }
+    .welcome-intro-text p {
+      margin: 4px 0 0;
+      color: #64748b;
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .welcome-company-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      flex: none;
+    }
+    .welcome-company-badge i {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 0.85rem;
+    }
+
+    .welcome-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+      padding: 12px 14px;
+      flex: 0 0 auto;
+    }
+    .welcome-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .welcome-card-head h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .welcome-card-head h3 i { color: #2563eb; }
+    .welcome-card-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .welcome-help {
+      margin: 0 0 12px;
+      color: #64748b;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+    .welcome-field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .welcome-field label {
+      font-weight: 650;
+      color: #334155;
+      font-size: 0.8rem;
+    }
+    .welcome-field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: #1f2937;
+      box-sizing: border-box;
+      min-height: 40px;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    .welcome-field input:focus {
+      outline: none;
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .welcome-preview {
+      margin-top: 4px;
+      padding: 14px 16px;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8fbff, #eff6ff);
+      min-height: 92px;
+      max-height: 92px;
+      overflow: hidden;
+    }
+    .welcome-preview strong {
+      display: block;
+      color: #0f172a;
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .welcome-preview p {
+      margin: 0;
+      color: #64748b;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .welcome-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .welcome-option {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .welcome-option:hover {
+      border-color: #bfdbfe;
+      background: #f8fbff;
+    }
+    .welcome-option:has(input:checked) {
+      border-color: #93c5fd;
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+    .welcome-option input {
+      margin-top: 3px;
+      accent-color: #2563eb;
+    }
+    .welcome-option strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #0f172a;
+      font-size: 0.92rem;
+    }
+    .welcome-option p {
+      margin: 0;
+      color: #64748b;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .welcome-actions {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin: 2px 0 0;
+    }
+    .welcome-actions .btn {
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+    .welcome-actions .btn-cancel {
+      background: #475569;
+      border-color: #475569;
+      color: #fff;
+    }
+    .welcome-actions .btn-close {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .welcome-actions .btn-close:hover { background: #dc2626; }
+    .welcome-actions .btn-save {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .welcome-actions .btn-save:hover { background: #1d4ed8; }
+    #welcomeMessageSettingsMessage {
+      flex: 0 0 auto;
+      margin: 0;
+      min-height: 0;
+      padding: 0;
+    }
+    #welcomeMessageSettingsMessage.show {
+      margin-top: 2px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    #welcomeSavedModal.modal.show { display: block; }
+    #welcomeSavedModal .modal-footer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-top: 0;
+      padding: 0 30px 28px;
+    }
+    #welcomeSavedModal .modal-footer .btn { min-width: 120px; }
+    #welcomeSavedModal .modal-header .close,
+    #welcomeSavedModal .modal-header .btn-close,
+    #welcomeSavedModal [data-dismiss="modal"] {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      html, body.welcome-page { overflow: auto; height: auto; }
+      body.welcome-page .container {
+        height: auto;
+        max-height: none;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      body.welcome-page .main-content {
+        overflow: visible;
+        height: auto;
+        padding: 10px 12px 16px;
+      }
+      body.welcome-page .system-settings-main,
+      body.welcome-page .system-settings-section,
+      body.welcome-page .system-settings-white-panel,
+      body.welcome-page .system-settings-white-panel > form {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+      }
+      .welcome-intro {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .welcome-options { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="system-settings-page welcome-page">
+  <script src="auth-check.js"></script>
+  <script src="system-settings-shared.js"></script>
+  <script src="system-settings-apply.js"></script>
+  <script src="header-menu.js"></script>
+  <script src="menu-access.js?v=20261129welcome1"></script>
+  <script src="application-write-access.js"></script>
+  <script src="dev-environment-badge.js"></script>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-stats-row" style="display:none"></div>
+      <div class="header-content">
+        <h1><i class="fas fa-warehouse"></i> Double-Y Warehouse System</h1>
+        <p class="header-search-users-label">Message Welcome Back</p>
+        <div class="header-actions"></div>
+      </div>
+    </header>
+
+    <main class="main-content system-settings-main">
+      <section class="system-settings-section">
+        <div class="system-settings-white-panel">
+          <div class="welcome-intro">
+            <div class="welcome-intro-text">
+              <h2><i class="fas fa-hand-sparkles"></i> Message Welcome Back</h2>
+              <p>Configure the welcome module title shown on Home and on the mobile/tablet menu.</p>
+            </div>
+            <div class="welcome-company-badge" title="Company">
+              <i class="fas fa-building" aria-hidden="true"></i>
+              <span id="welcomeMessageCompanyLabel">—</span>
+            </div>
+          </div>
+
+          <form id="welcomeMessageSettingsForm" novalidate>
+            <div class="welcome-card">
+              <div class="welcome-card-head">
+                <h3><i class="fas fa-comment-dots"></i> Welcome module text</h3>
+                <span class="welcome-card-tag">Home / Mobile</span>
+              </div>
+              <p class="welcome-help">
+                Default today is “Warehouse and Control Module”. Change it for your company and save.
+              </p>
+
+              <div class="welcome-field">
+                <label for="welcomeModuleTitle">Module title</label>
+                <input
+                  type="text"
+                  id="welcomeModuleTitle"
+                  name="moduleTitle"
+                  maxlength="120"
+                  required
+                  placeholder="Warehouse and Control Module"
+                >
+              </div>
+
+              <div class="welcome-field">
+                <label for="welcomeModuleSubtitle">Supporting text</label>
+                <input
+                  type="text"
+                  id="welcomeModuleSubtitle"
+                  name="moduleSubtitle"
+                  maxlength="240"
+                  placeholder="Manage products, locations, movements and warehouse operations."
+                >
+              </div>
+
+              <div class="welcome-preview" aria-live="polite">
+                <strong id="welcomePreviewTitle">Warehouse and Control Module</strong>
+                <p id="welcomePreviewSubtitle">Manage products, locations, movements and warehouse operations.</p>
+              </div>
+            </div>
+
+            <div class="welcome-card">
+              <div class="welcome-card-head">
+                <h3><i class="fas fa-bible"></i> Bible verse on login</h3>
+                <span class="welcome-card-tag">After sign-in</span>
+              </div>
+              <p class="welcome-help">
+                If Yes, each successful login shows a random Bible verse. The message uses the same language flags as the sidebar (English / Portuguese).
+              </p>
+              <div class="welcome-options">
+                <label class="welcome-option">
+                  <input type="radio" name="showBibleVerse" value="yes">
+                  <span>
+                    <strong>Yes</strong>
+                    <p>Show a random Bible verse after each successful login.</p>
+                  </span>
+                </label>
+                <label class="welcome-option">
+                  <input type="radio" name="showBibleVerse" value="no" checked>
+                  <span>
+                    <strong>No</strong>
+                    <p>Do not show a Bible verse after login.</p>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="system-settings-actions welcome-actions">
+              <button type="button" class="btn btn-cancel" id="cancelWelcomeMessageSettingsBtn">
+                <i class="fas fa-undo"></i> Cancel
+              </button>
+              <button type="submit" class="btn btn-save" id="saveWelcomeMessageSettingsBtn">
+                <i class="fas fa-save"></i> Save
+              </button>
+              <button type="button" class="btn btn-close" id="closeWelcomeMessageSettingsBtn">
+                <i class="fas fa-times"></i> Close
+              </button>
+            </div>
+            <div id="welcomeMessageSettingsMessage" class="system-settings-message" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="welcomeSavedModal" class="modal" role="dialog" aria-labelledby="welcomeSavedTitle" aria-modal="true" aria-hidden="true" data-no-auto-close>
+    <div class="modal-content">
+      <div class="modal-header success">
+        <h3 id="welcomeSavedTitle"><i class="fas fa-check-circle"></i> Saved</h3>
+      </div>
+      <div class="modal-body">
+        <p id="welcomeSavedMessage" style="margin:0;">Message Welcome Back saved successfully.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="welcomeSavedOkBtn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="double-y-logo-effect.js"></script>
+  <script src="message-welcome-back-script.js?v=20261129welcome2"></script>
+</body>
+</html>

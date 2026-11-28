@@ -2,8 +2,8 @@
   const MENU_ACCESS_KEY = 'doubley_menu_access';
   const TAB_SESSION_KEY = 'doubley_tab_auth';
   const MENU_HEARTBEAT_MS = 30000;
-  const SSD_CSS = 'screen-display.css?v=20261124sideforce2';
-  const SSD_JS = 'screen-display.js?v=20261124sideforce2';
+  const SSD_CSS = 'screen-display.css?v=20261129welcome2';
+  const SSD_JS = 'screen-display.js?v=20261129welcome2';
   const HEADER_SESSION_CSS = 'header-session.css?v=20261123wh6';
   let heartbeatTimer = null;
   let inactivityTimer = null;
@@ -286,6 +286,26 @@
         await window.DoubleYNewsAnnouncement.show();
       } catch (error) {
         console.warn('News announcement:', error.message);
+      }
+    }
+  }
+
+  async function ensureBibleVerseWelcomeScripts() {
+    try {
+      await loadStylesheetOnce('bible-verse-welcome.css?v=20261129bible1');
+      await loadScriptOnce('bible-verse-welcome.js?v=20261129bible1');
+    } catch (error) {
+      console.warn('Bible verse welcome scripts:', error.message);
+    }
+  }
+
+  async function showBibleVerseWelcomeIfNeeded() {
+    await ensureBibleVerseWelcomeScripts();
+    if (window.DoubleYBibleVerseWelcome && typeof window.DoubleYBibleVerseWelcome.show === 'function') {
+      try {
+        await window.DoubleYBibleVerseWelcome.show();
+      } catch (error) {
+        console.warn('Bible verse welcome:', error.message);
       }
     }
   }
@@ -586,10 +606,13 @@
 
     try {
       await ensureScreenDisplayScript(latestAccessData?.screenDisplay, { reveal: true, force: true });
+      window.DoubleYScreenDisplay?.ensureWelcomeMessageLoaded?.();
     } catch (error) {
       console.warn('Screen display:', error.message);
       window.DoubleYScreenDisplay?.apply?.({ reveal: true, force: true });
     }
+
+    await showBibleVerseWelcomeIfNeeded();
 
     try {
       await loadStylesheetOnce('layout-refresh-notice.css?v=20261123notice2').catch(() => {});
