@@ -3,7 +3,9 @@
     'doubley_tab_auth',
     'doubley_menu_access',
     'doubley_news_announcement_shown',
-    'doubley_header_stats'
+    'doubley_header_stats',
+    'doubley_bible_verse_shown',
+    'doubley_welcome_message'
   ];
 
   function clearClientSessionData() {

@@ -7,12 +7,11 @@
   let lastVisible = null;
   let renderTimer = null;
 
-  const VERSE_EN = 'I can do all things through Christ who strengthens me. — Philippians 4:13';
-  const VERSE_PT = 'Posso todas as coisas naquele que me fortalece. — Filipenses 4.13';
+  const DEFAULT_WELCOME_TITLE = 'Warehouse and Control Module';
 
   const I18N = {
     'Welcome back,': 'Bem-vindo de volta,',
-    [VERSE_EN]: VERSE_PT,
+    'Warehouse and Control Module': 'Módulo Warehouse e Controle',
     'Total Items': 'Total de itens',
     'Low Stock': 'Estoque baixo',
     'Entries Today': 'Entradas hoje',
@@ -43,8 +42,9 @@
     return text;
   }
 
-  function welcomeVerse() {
-    return currentLang() === 'pt' ? VERSE_PT : VERSE_EN;
+  function welcomeModuleTitle() {
+    const title = window.DoubleYScreenDisplay?.getWelcomeModuleTitle?.() || DEFAULT_WELCOME_TITLE;
+    return tr(title);
   }
 
   function escapeHtml(value) {
@@ -211,7 +211,7 @@
     root.innerHTML = `
       <div class="whd-welcome">
         <h2>${escapeHtml(tr('Welcome back,'))} ${escapeHtml(name)}</h2>
-        <p class="whd-welcome-verse">${escapeHtml(welcomeVerse())}</p>
+        <p class="whd-welcome-verse" data-welcome-module="1">${escapeHtml(welcomeModuleTitle())}</p>
       </div>
 
       <div class="whd-metrics">
@@ -307,6 +307,7 @@
 
   document.addEventListener('DOMContentLoaded', () => scheduleRender(true));
   window.addEventListener('doubley:languagechange', () => scheduleRender(true));
+  window.addEventListener('doubley:welcome-message-loaded', () => scheduleRender(true));
   window.addEventListener('resize', () => scheduleRender(true));
   document.addEventListener('doubley:menu-access-applied', () => scheduleRender(true));
 

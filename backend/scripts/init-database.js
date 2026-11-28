@@ -390,6 +390,7 @@ async function initDatabase() {
       { application: 'System-Documentation-Search.html', menuName: 'Applications_System_Documentation_Search' },
       { application: 'System-settings.html', menuName: 'Applications_System_Settings' },
       { application: 'Setting-Screen-Display.html', menuName: 'Applications_Settings_Screen_Display' },
+      { application: 'Message-Welcome-Back.html', menuName: 'Applications_Settings_Message_Welcome_Back' },
       { application: 'warehouse-home.html', menuName: 'Home' },
       { application: 'Setting-Forklift-Driver.html', menuName: 'Applications_Settings_Forklift_Driver' },
       { application: 'Setting-Location.html', menuName: 'Applications_Settings_Location' },

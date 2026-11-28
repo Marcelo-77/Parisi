@@ -118,6 +118,7 @@
                                 <div class="dropdown-submenu" aria-hidden="true">
                                     <a href="System-settings.html" class="dropdown-item" data-app="System-settings.html"><i class="fas fa-sliders-h"></i> System Settings</a>
                                     <a href="Setting-Screen-Display.html" class="dropdown-item" data-app="Setting-Screen-Display.html"><i class="fas fa-display"></i> Setting Screen Display</a>
+                                    <a href="Message-Welcome-Back.html" class="dropdown-item" data-app="Message-Welcome-Back.html"><i class="fas fa-hand-sparkles"></i> Message Welcome Back</a>
                                     <a href="Setting-Forklift-Driver.html" class="dropdown-item" data-app="Setting-Forklift-Driver.html" data-write-menu="true"><i class="fas fa-truck"></i> Setting Forklift Driver</a>
                                     <a href="Setting-Location.html" class="dropdown-item" data-app="Setting-Location.html" data-write-menu="true"><i class="fas fa-map-marker-alt"></i> Setting Location</a>
                                 </div>

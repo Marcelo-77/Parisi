@@ -30,6 +30,7 @@ const emailSendLogRoutes = require('./routes/emailSendLog');
 const testCasesRoutes = require('./routes/testCases');
 const forkliftDriversRoutes = require('./routes/forkliftDrivers');
 const locationCodeSettingsRoutes = require('./routes/locationCodeSettings');
+const welcomeMessageSettingsRoutes = require('./routes/welcomeMessageSettings');
 const systemSettingsService = require('./services/systemSettingsService');
 const { isAuthenticated, protectPages, requireAuth } = require('./middleware/auth');
 const funcionarioServiceDB = require('./services/funcionarioServiceDB');
@@ -214,6 +215,7 @@ app.use('/api/email-send-log', emailSendLogRoutes);
 app.use('/api/test-cases', testCasesRoutes);
 app.use('/api/forklift-drivers', forkliftDriversRoutes);
 app.use('/api/location-code-settings', locationCodeSettingsRoutes);
+app.use('/api/welcome-message-settings', welcomeMessageSettingsRoutes);
 app.use('/api/system-settings', systemSettingsRoutes);
 app.use('/api/logged-in-users', loggedInUsersRoutes);
 

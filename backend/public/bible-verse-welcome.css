@@ -1,0 +1,141 @@
+body.bible-verse-open {
+  overflow: hidden;
+}
+
+.bible-verse-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+}
+
+.bible-verse-modal {
+  width: min(520px, 100%);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+
+.bible-verse-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #10233f, #1d4ed8);
+  color: #fff;
+}
+
+.bible-verse-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.bible-verse-brand img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  flex: none;
+}
+
+.bible-verse-lang.ssd-lang-switch {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 3px;
+  display: inline-flex;
+  gap: 2px;
+}
+
+.bible-verse-lang .ssd-lang-btn {
+  border: 0;
+  background: transparent;
+  width: 34px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.bible-verse-lang .ssd-lang-btn.is-active {
+  background: rgba(255, 255, 255, 0.22);
+  opacity: 1;
+}
+
+.bible-verse-body {
+  padding: 22px 22px 8px;
+  text-align: center;
+}
+
+.bible-verse-kicker {
+  margin: 0 0 12px;
+  color: #2563eb;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bible-verse-quote {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.18rem;
+  line-height: 1.45;
+  font-weight: 650;
+}
+
+.bible-verse-ref {
+  display: block;
+  margin-top: 14px;
+  color: #64748b;
+  font-size: 0.92rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.bible-verse-actions {
+  display: flex;
+  justify-content: center;
+  padding: 18px 22px 22px;
+}
+
+.bible-verse-actions .btn {
+  min-width: 120px;
+  min-height: 42px;
+  border-radius: 12px;
+  font-weight: 700;
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.25);
+}
+
+.bible-verse-actions .btn:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 560px) {
+  .bible-verse-quote {
+    font-size: 1.05rem;
+  }
+  .bible-verse-top {
+    padding: 12px;
+  }
+}

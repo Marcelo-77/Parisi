@@ -8,7 +8,10 @@
   const DEFAULT_COLOR = '#101d35';
   const DEFAULT_TONE = 50;
   const LANG_STORAGE_KEY = 'doubley-site-lang';
-  const STYLE_HREF = 'screen-display.css?v=20261124sideforce1';
+  const STYLE_HREF = 'screen-display.css?v=20261129welcome2';
+  const WELCOME_MESSAGE_KEY = 'doubley_welcome_message';
+  const DEFAULT_WELCOME_TITLE = 'Warehouse and Control Module';
+  const DEFAULT_WELCOME_SUBTITLE = 'Manage products, locations, movements and warehouse operations.';
   const REVEAL_HOLD_KEY = 'doubley_ssd_reveal_hold';
   const TAB_SESSION_KEY = 'doubley_tab_auth';
   const NARROW_MQ = '(max-width: 900px)';
@@ -108,8 +111,10 @@
       'Posso todas as coisas naquele que me fortalece. — Filipenses 4.13',
     Company: 'Empresa',
     'Double-Y Warehouse System': 'Sistema Double-Y Warehouse',
+    'Warehouse and Control Module': 'Módulo Warehouse e Controle',
     'Manage products, locations, movements and warehouse operations.':
       'Gerencie produtos, localizações, movimentos e operações do warehouse.',
+    'Message Welcome Back': 'Mensagem Welcome Back',
     'Manage people and access.': 'Gerencie pessoas e acessos.',
     'Products, bins and information.': 'Produtos, locais e informações.',
     'Planning and activities.': 'Planejamento e atividades.',
@@ -1205,7 +1210,7 @@
             <div class="ssd-welcome-copy">
               <span class="ssd-welcome-hello" data-ssd-en="Welcome back,">${escapeHtml(tr('Welcome back,'))}</span>
               <strong class="ssd-welcome-name">${escapeHtml(userName)}</strong>
-              <span class="ssd-welcome-role" data-ssd-en="I can do all things through Christ who strengthens me. — Philippians 4:13">${escapeHtml(tr('I can do all things through Christ who strengthens me. — Philippians 4:13'))}</span>
+              <span class="ssd-welcome-role" data-welcome-module="1">${escapeHtml(displayWelcomeText(getWelcomeModuleTitle()))}</span>
             </div>
             <div class="ssd-welcome-company">
               <span data-ssd-en="Company">${escapeHtml(tr('Company'))}</span>
@@ -1217,8 +1222,8 @@
           <section class="ssd-mobile-module-head">
             <i class="fas fa-warehouse" aria-hidden="true"></i>
             <div>
-              <h2 data-ssd-en="Double-Y Warehouse System">${escapeHtml(tr('Double-Y Warehouse System'))}</h2>
-              <p data-ssd-en="Manage products, locations, movements and warehouse operations.">${escapeHtml(tr('Manage products, locations, movements and warehouse operations.'))}</p>
+              <h2 data-ssd-en="${escapeHtml(DEFAULT_WELCOME_TITLE)}">${escapeHtml(displayWelcomeText(getWelcomeModuleTitle()))}</h2>
+              <p data-ssd-en="${escapeHtml(DEFAULT_WELCOME_SUBTITLE)}">${escapeHtml(displayWelcomeText(getWelcomeModuleSubtitle()))}</p>
             </div>
           </section>
 
@@ -1554,6 +1559,90 @@
     window.__doubleySsdNarrowBound = true;
   }
 
+  function readWelcomeMessageCache() {
+    try {
+      const raw = window.sessionStorage.getItem(WELCOME_MESSAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return {
+        moduleTitle: String(parsed.moduleTitle || DEFAULT_WELCOME_TITLE).trim() || DEFAULT_WELCOME_TITLE,
+        moduleSubtitle: String(parsed.moduleSubtitle || DEFAULT_WELCOME_SUBTITLE).trim() || DEFAULT_WELCOME_SUBTITLE,
+        showBibleVerse: Boolean(parsed.showBibleVerse)
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeWelcomeMessageCache(data) {
+    try {
+      window.sessionStorage.setItem(WELCOME_MESSAGE_KEY, JSON.stringify({
+        moduleTitle: data.moduleTitle || DEFAULT_WELCOME_TITLE,
+        moduleSubtitle: data.moduleSubtitle || DEFAULT_WELCOME_SUBTITLE,
+        showBibleVerse: Boolean(data.showBibleVerse)
+      }));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function getWelcomeModuleTitle() {
+    return readWelcomeMessageCache()?.moduleTitle || DEFAULT_WELCOME_TITLE;
+  }
+
+  function getWelcomeModuleSubtitle() {
+    return readWelcomeMessageCache()?.moduleSubtitle || DEFAULT_WELCOME_SUBTITLE;
+  }
+
+  function displayWelcomeText(text) {
+    const value = String(text || '').trim();
+    if (!value) return '';
+    return tr(value);
+  }
+
+  function applyWelcomeMessageToDom(data) {
+    const title = displayWelcomeText(data?.moduleTitle || DEFAULT_WELCOME_TITLE);
+    const subtitle = displayWelcomeText(data?.moduleSubtitle || DEFAULT_WELCOME_SUBTITLE);
+
+    document.querySelectorAll('[data-welcome-module="1"]').forEach((el) => {
+      el.textContent = title;
+      el.removeAttribute('data-ssd-en');
+    });
+    document.querySelectorAll('.ssd-mobile-module-head h2, #ssdMobileAppChrome .ssd-mobile-app-title span').forEach((el) => {
+      el.textContent = title;
+      el.removeAttribute('data-ssd-en');
+    });
+    document.querySelectorAll('.ssd-mobile-module-head p').forEach((el) => {
+      el.textContent = subtitle;
+      el.removeAttribute('data-ssd-en');
+    });
+  }
+
+  function ensureWelcomeMessageLoaded() {
+    if (window.__doubleyWelcomeMessageLoading) return window.__doubleyWelcomeMessageLoading;
+    window.__doubleyWelcomeMessageLoading = fetch('/api/welcome-message-settings', { credentials: 'same-origin' })
+      .then((res) => res.json())
+      .then((result) => {
+        if (!result?.success || !result.data) return readWelcomeMessageCache();
+        const data = {
+          moduleTitle: result.data.moduleTitle || DEFAULT_WELCOME_TITLE,
+          moduleSubtitle: result.data.moduleSubtitle || DEFAULT_WELCOME_SUBTITLE,
+          showBibleVerse: Boolean(result.data.showBibleVerse)
+        };
+        writeWelcomeMessageCache(data);
+        applyWelcomeMessageToDom(data);
+        window.DoubleYWarehouseHomeDashboard?.refresh?.(true);
+        window.dispatchEvent(new CustomEvent('doubley:welcome-message-loaded', { detail: data }));
+        return data;
+      })
+      .catch(() => readWelcomeMessageCache())
+      .finally(() => {
+        window.__doubleyWelcomeMessageLoading = null;
+      });
+    return window.__doubleyWelcomeMessageLoading;
+  }
+
   window.DoubleYScreenDisplay = {
     STORAGE_PREFERRED_KEY: PREFERRED_KEY,
     STORAGE_ACTIVE_KEY: ACTIVE_KEY,
@@ -1575,6 +1664,9 @@
     toneLabel,
     getLang: readLang,
     setLang: setLanguage,
+    getWelcomeModuleTitle,
+    getWelcomeModuleSubtitle,
+    ensureWelcomeMessageLoaded,
     activatePreferredForSession,
     hydrateFromServer,
     forceSidebarEverywhere,
