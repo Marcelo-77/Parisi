@@ -2838,19 +2838,40 @@ input.input-readonly {
     cursor: not-allowed;
 }
 
-/* Item Details modal: mesma largura dos modais New/Edit */
+/* Item Details (View Product): compact layout that fits the viewport without scroll */
+#detailsModal.modal {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 1vh 12px;
+}
+
+#detailsModal.modal[style*="display: block"],
+#detailsModal.modal[style*="display:block"] {
+    display: flex !important;
+}
+
 #detailsModal .item-details-modal-content.modal-large {
-    width: min(calc(100vw - 40px), 1640px);
-    max-width: min(calc(100vw - 40px), 1640px);
-    margin: 2vh auto !important;
-    max-height: 92vh;
+    width: min(calc(100vw - 24px), 1180px);
+    max-width: min(calc(100vw - 24px), 1180px);
+    margin: 0 auto !important;
+    max-height: min(96vh, 900px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
+#detailsModal .modal-content {
+    margin-top: 0;
+    max-height: min(96vh, 900px);
+    display: flex;
+    flex-direction: column;
+}
+
 #detailsModal .item-details-modal-header {
     flex-shrink: 0;
+    padding: 10px 18px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
@@ -2858,44 +2879,173 @@ input.input-readonly {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-#detailsModal .item-details-modal-body {
-    overflow-y: auto;
+#detailsModal .item-details-modal-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+#detailsModal .item-modal-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    opacity: 0.92;
+}
+
+#detailsModal .item-details-modal-body,
+#detailsModal .modal-body {
+    overflow: hidden;
     flex: 1 1 auto;
     min-height: 0;
-    padding: 18px 24px;
+    padding: 10px 16px;
+    max-height: none;
 }
 
 #detailsModal .item-edit-summary {
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
 }
 
 #detailsModal .item-edit-summary-aside {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
     justify-items: stretch;
 }
 
 #detailsModal .item-edit-summary-photo {
     justify-self: end;
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+#detailsModal .item-edit-summary-photo-download {
+    width: 22px;
+    height: 22px;
+    font-size: 0.65rem;
+    right: 4px;
+    bottom: 4px;
 }
 
 #detailsModal .item-edit-summary-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(72px, 1fr));
+    gap: 6px;
+}
+
+#detailsModal .item-edit-summary-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 0.95rem;
+    border-radius: 10px;
+}
+
+#detailsModal .item-edit-summary-main {
+    gap: 10px;
+}
+
+#detailsModal .item-edit-summary-code {
+    font-size: 0.95rem;
+}
+
+#detailsModal .item-edit-summary-name {
+    margin: 0 0 2px;
+    font-size: 0.92rem;
+}
+
+#detailsModal .item-edit-summary-meta {
+    font-size: 0.8rem;
+}
+
+#detailsModal .item-edit-stat {
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+#detailsModal .item-edit-stat-label {
+    font-size: 0.68rem;
+    margin-bottom: 2px;
+}
+
+#detailsModal .item-edit-stat strong {
+    font-size: 1rem;
+}
+
+#detailsModal .item-details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+#detailsModal .item-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+}
+
+#detailsModal .item-details-grid .detail-section--full {
+    grid-column: 1 / -1;
+}
+
+#detailsModal .detail-section {
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+#detailsModal .detail-section h4 {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+}
+
+#detailsModal .detail-section p {
+    margin: 3px 0;
+    font-size: 0.88rem;
+    line-height: 1.35;
+}
+
+#detailsModal .detail-section.product-location {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 28vh;
+}
+
+#detailsModal .product-location-desc {
+    margin-bottom: 6px !important;
+    font-size: 0.8rem !important;
+}
+
+#detailsModal #productLocationContent {
+    overflow: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+}
+
+#detailsModal .product-location-table th,
+#detailsModal .product-location-table td {
+    padding: 5px 8px;
+    font-size: 0.84rem;
 }
 
 #detailsModal .item-details-modal-footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     justify-content: center;
     align-items: center;
     flex-shrink: 0;
     margin-top: 0;
-    padding: 14px 24px 18px;
-    border-top: 2px solid #f0f0f0;
-}
-
-#detailsModal .item-details {
-    min-height: 0;
+    padding: 10px 16px 12px;
+    border-top: 1px solid #eef0f3;
 }
 
 .item-details-grid {
@@ -2906,24 +3056,6 @@ input.input-readonly {
 
 .item-details-grid .detail-section--full {
     grid-column: 1 / -1;
-}
-
-/* Item Details modal: mais em cima e corpo rolável (legado) */
-#detailsModal .modal-content {
-    margin-top: 2%;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-}
-
-#detailsModal .modal-body {
-    overflow-y: auto;
-    max-height: calc(90vh - 80px);
-    flex: 1 1 auto;
-}
-
-#detailsModal .item-details {
-    min-height: 0;
 }
 
 /* Responsive */
@@ -3363,16 +3495,29 @@ input.input-readonly {
     }
 
     #detailsModal .item-details-modal-content.modal-large {
-        width: calc(100vw - 24px);
-        max-width: calc(100vw - 24px);
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+        max-height: 96vh;
     }
 
+    #detailsModal .item-details-modal-body,
+    #detailsModal .modal-body {
+        padding: 8px 10px;
+        overflow-y: auto;
+    }
+
+    #detailsModal .item-details-grid,
     .item-details-grid {
         grid-template-columns: 1fr;
+        gap: 8px;
     }
 
     #detailsModal .item-edit-summary {
         grid-template-columns: 1fr;
+    }
+
+    #detailsModal .item-edit-summary-aside {
+        flex-wrap: wrap;
     }
 
     #detailsModal .item-edit-summary-photo {
@@ -3380,7 +3525,12 @@ input.input-readonly {
     }
 
     #detailsModal .item-edit-summary-stats {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    #detailsModal .detail-section.product-location {
+        max-height: 32vh;
     }
 
     .item-new-intro-steps {
