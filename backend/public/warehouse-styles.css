@@ -2838,6 +2838,26 @@ input.input-readonly {
     cursor: not-allowed;
 }
 
+/* Modals must sit above the sidebar rail (z-index 1200 / mobile 1400) */
+body.screen-display-sidebar .modal,
+#detailsModal.modal,
+#itemModal.modal,
+#movementModal.modal,
+#productArModal.modal,
+#printModal.modal {
+    z-index: 5000;
+}
+
+/* With Sidebar: keep View/Edit product dialogs in the content area (not under the rail) */
+body.screen-display-sidebar:not(.ssd-narrow) #detailsModal.modal,
+body.screen-display-sidebar:not(.ssd-narrow) #itemModal.modal,
+body.screen-display-sidebar:not(.ssd-narrow) #movementModal.modal,
+body.screen-display-sidebar:not(.ssd-narrow) #productArModal.modal,
+body.screen-display-sidebar:not(.ssd-narrow) #printModal.modal {
+    left: 248px;
+    width: calc(100% - 248px);
+}
+
 /* Item Details (View Product): compact layout that fits the viewport without scroll */
 #detailsModal.modal {
     display: none;
@@ -2853,8 +2873,8 @@ input.input-readonly {
 }
 
 #detailsModal .item-details-modal-content.modal-large {
-    width: min(calc(100vw - 24px), 1180px);
-    max-width: min(calc(100vw - 24px), 1180px);
+    width: min(calc(100% - 24px), 1180px);
+    max-width: min(calc(100% - 24px), 1180px);
     margin: 0 auto !important;
     max-height: min(96vh, 900px);
     display: flex;
