@@ -9,7 +9,7 @@
 
     // Once Sidebar is configured (preferred), keep that shell on every page.
     // Fall back to session active only when preferred is still classic.
-    var preferred = String(localStorage.getItem('doubley_screen_display_preferred') || 'classic')
+    var preferred = String(localStorage.getItem('doubley_screen_display_preferred') || 'sidebar')
       .trim()
       .toLowerCase();
     var active = String(sessionStorage.getItem('doubley_screen_display_active') || '')
