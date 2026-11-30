@@ -228,7 +228,7 @@
         // ignore
       }
     }
-    const color = String(screenDisplay.color || '#101d35').trim() || '#101d35';
+    const color = String(screenDisplay.color || '#1e3a8a').trim() || '#1e3a8a';
     const tone = String(
       screenDisplay.tone != null ? screenDisplay.tone : 50
     ).trim() || '50';

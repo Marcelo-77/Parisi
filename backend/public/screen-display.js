@@ -5,10 +5,10 @@
   const ACTIVE_COLOR_KEY = 'doubley_screen_display_active_color';
   const PREFERRED_TONE_KEY = 'doubley_screen_display_preferred_tone';
   const ACTIVE_TONE_KEY = 'doubley_screen_display_active_tone';
-  const DEFAULT_COLOR = '#101d35';
+  const DEFAULT_COLOR = '#1e3a8a';
   const DEFAULT_TONE = 50;
   const LANG_STORAGE_KEY = 'doubley-site-lang';
-  const STYLE_HREF = 'screen-display.css?v=20261129welcome2';
+  const STYLE_HREF = 'screen-display.css?v=20261201sidebar1';
   const WELCOME_MESSAGE_KEY = 'doubley_welcome_message';
   const DEFAULT_WELCOME_TITLE = 'Warehouse and Control Module';
   const DEFAULT_WELCOME_SUBTITLE = 'Manage products, locations, movements and warehouse operations.';

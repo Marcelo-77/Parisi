@@ -1,8 +1,8 @@
 const { query } = require('../config/database');
 
 const DEFAULTS = {
-  mode: 'classic',
-  color: '#101d35',
+  mode: 'sidebar',
+  color: '#1e3a8a',
   tone: 50,
   layoutNoticeSeen: false
 };
@@ -14,8 +14,8 @@ async function ensureSchema() {
   await query(`
     CREATE TABLE IF NOT EXISTS user_ui_preferences (
       owner_key TEXT PRIMARY KEY,
-      screen_display_mode TEXT NOT NULL DEFAULT 'classic',
-      screen_display_color TEXT NOT NULL DEFAULT '#101d35',
+      screen_display_mode TEXT NOT NULL DEFAULT 'sidebar',
+      screen_display_color TEXT NOT NULL DEFAULT '#1e3a8a',
       screen_display_tone INTEGER NOT NULL DEFAULT 50,
       layout_notice_seen BOOLEAN NOT NULL DEFAULT FALSE,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -25,6 +25,15 @@ async function ensureSchema() {
     ALTER TABLE user_ui_preferences
     ADD COLUMN IF NOT EXISTS layout_notice_seen BOOLEAN NOT NULL DEFAULT FALSE
   `);
+  // Company standard: new display (Sidebar) for every account without an explicit row.
+  await query(`
+    ALTER TABLE user_ui_preferences
+    ALTER COLUMN screen_display_mode SET DEFAULT 'sidebar'
+  `).catch(() => {});
+  await query(`
+    ALTER TABLE user_ui_preferences
+    ALTER COLUMN screen_display_color SET DEFAULT '#1e3a8a'
+  `).catch(() => {});
   schemaReady = true;
 }
 
@@ -84,6 +93,18 @@ async function getForOwner(ownerKey, alternateKeys = []) {
   return toPublic(result.rows[0], true);
 }
 
+/** Ensure the account has Sidebar prefs persisted (company standard new display). */
+async function ensureSidebarForOwner(ownerKey, alternateKeys = []) {
+  const existing = await getForOwner(ownerKey, alternateKeys);
+  if (existing.saved && existing.mode === 'sidebar') return existing;
+  return upsertForOwner(ownerKey, {
+    mode: 'sidebar',
+    color: existing.color || DEFAULTS.color,
+    tone: existing.tone != null ? existing.tone : DEFAULTS.tone,
+    layoutNoticeSeen: existing.layoutNoticeSeen
+  }, alternateKeys);
+}
+
 async function upsertForOwner(ownerKey, prefs = {}, alternateKeys = []) {
   if (!ownerKey) {
     throw new Error('Owner key required');
@@ -117,6 +138,7 @@ async function upsertForOwner(ownerKey, prefs = {}, alternateKeys = []) {
 module.exports = {
   DEFAULTS,
   getForOwner,
+  ensureSidebarForOwner,
   upsertForOwner,
   normalizeMode,
   normalizeColor,
