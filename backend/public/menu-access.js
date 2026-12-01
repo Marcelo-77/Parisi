@@ -292,8 +292,8 @@
 
   async function ensureBibleVerseWelcomeScripts() {
     try {
-      await loadStylesheetOnce('bible-verse-welcome.css?v=20261129bible1');
-      await loadScriptOnce('bible-verse-welcome.js?v=20261129bible1');
+      await loadStylesheetOnce('bible-verse-welcome.css?v=20261201verse2');
+      await loadScriptOnce('bible-verse-welcome.js?v=20261201verse2');
     } catch (error) {
       console.warn('Bible verse welcome scripts:', error.message);
     }

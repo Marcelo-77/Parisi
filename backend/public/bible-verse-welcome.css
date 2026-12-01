@@ -12,15 +12,21 @@ body.bible-verse-open {
   padding: 18px;
   background: rgba(15, 23, 42, 0.48);
   backdrop-filter: blur(3px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .bible-verse-modal {
-  width: min(520px, 100%);
+  width: min(560px, 100%);
+  max-height: min(92vh, 920px);
   border-radius: 18px;
   background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
   border: 1px solid #e2e8f0;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
 }
 
 .bible-verse-top {
@@ -31,6 +37,7 @@ body.bible-verse-open {
   padding: 14px 16px;
   background: linear-gradient(135deg, #10233f, #1d4ed8);
   color: #fff;
+  flex: 0 0 auto;
 }
 
 .bible-verse-brand {
@@ -82,6 +89,10 @@ body.bible-verse-open {
 .bible-verse-body {
   padding: 22px 22px 8px;
   text-align: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .bible-verse-kicker {
@@ -96,9 +107,17 @@ body.bible-verse-open {
 .bible-verse-quote {
   margin: 0;
   color: #0f172a;
-  font-size: 1.18rem;
-  line-height: 1.45;
+  font-size: 1.12rem;
+  line-height: 1.55;
   font-weight: 650;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  max-height: none;
+  display: block;
+  -webkit-line-clamp: unset;
 }
 
 .bible-verse-ref {
@@ -114,6 +133,7 @@ body.bible-verse-open {
   display: flex;
   justify-content: center;
   padding: 18px 22px 22px;
+  flex: 0 0 auto;
 }
 
 .bible-verse-actions .btn {
@@ -132,9 +152,21 @@ body.bible-verse-open {
 }
 
 @media (max-width: 560px) {
-  .bible-verse-quote {
-    font-size: 1.05rem;
+  .bible-verse-overlay {
+    align-items: flex-start;
+    padding: 12px;
   }
+
+  .bible-verse-modal {
+    max-height: calc(100vh - 24px);
+    width: 100%;
+  }
+
+  .bible-verse-quote {
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+
   .bible-verse-top {
     padding: 12px;
   }

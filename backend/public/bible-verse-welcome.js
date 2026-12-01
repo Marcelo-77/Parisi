@@ -33,24 +33,48 @@
       pt: { text: 'Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento.', ref: 'Provérbios 3:5' }
     },
     {
-      en: { text: 'For God so loved the world, that he gave his only begotten Son.', ref: 'John 3:16' },
-      pt: { text: 'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito.', ref: 'João 3:16' }
+      en: {
+        text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.',
+        ref: 'John 3:16'
+      },
+      pt: {
+        text: 'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.',
+        ref: 'João 3:16'
+      }
     },
     {
-      en: { text: 'Be strong and of a good courage; be not afraid, neither be thou dismayed: for the Lord thy God is with thee.', ref: 'Joshua 1:9' },
-      pt: { text: 'Esforça-te e tem bom ânimo; não te assustes, nem te atemorizes, porque o Senhor, teu Deus, é contigo.', ref: 'Josué 1:9' }
+      en: {
+        text: 'Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the Lord thy God is with thee whithersoever thou goest.',
+        ref: 'Joshua 1:9'
+      },
+      pt: {
+        text: 'Não to mandei eu? Esforça-te, e tem bom ânimo; não te assustes, nem te atemorizes; porque o Senhor, teu Deus, é contigo, por onde quer que andares.',
+        ref: 'Josué 1:9'
+      }
     },
     {
       en: { text: 'Casting all your care upon him; for he careth for you.', ref: '1 Peter 5:7' },
       pt: { text: 'Lançando sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós.', ref: '1 Pedro 5:7' }
     },
     {
-      en: { text: 'The Lord is my light and my salvation; whom shall I fear?', ref: 'Psalm 27:1' },
-      pt: { text: 'O Senhor é a minha luz e a minha salvação; a quem temerei?', ref: 'Salmo 27:1' }
+      en: {
+        text: 'The Lord is my light and my salvation; whom shall I fear? the Lord is the strength of my life; of whom shall I be afraid?',
+        ref: 'Psalm 27:1'
+      },
+      pt: {
+        text: 'O Senhor é a minha luz e a minha salvação; a quem temerei? O Senhor é a força da minha vida; de quem me recearei?',
+        ref: 'Salmo 27:1'
+      }
     },
     {
-      en: { text: 'And we know that all things work together for good to them that love God.', ref: 'Romans 8:28' },
-      pt: { text: 'E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus.', ref: 'Romanos 8:28' }
+      en: {
+        text: 'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.',
+        ref: 'Romans 8:28'
+      },
+      pt: {
+        text: 'E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus, daqueles que são chamados segundo o seu propósito.',
+        ref: 'Romanos 8:28'
+      }
     },
     {
       en: { text: 'Come unto me, all ye that labour and are heavy laden, and I will give you rest.', ref: 'Matthew 11:28' },
@@ -61,8 +85,14 @@
       pt: { text: 'Este é o dia que o Senhor fez; regozijemo-nos e alegremo-nos nele.', ref: 'Salmo 118:24' }
     },
     {
-      en: { text: 'Fear thou not; for I am with thee: be not dismayed; for I am thy God.', ref: 'Isaiah 41:10' },
-      pt: { text: 'Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus.', ref: 'Isaías 41:10' }
+      en: {
+        text: 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.',
+        ref: 'Isaiah 41:10'
+      },
+      pt: {
+        text: 'Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus; eu te fortaleço, e te ajudo, e te sustento com a destra da minha justiça.',
+        ref: 'Isaías 41:10'
+      }
     },
     {
       en: { text: 'Thy word is a lamp unto my feet, and a light unto my path.', ref: 'Psalm 119:105' },
@@ -74,11 +104,17 @@
     },
     {
       en: { text: 'Jesus said unto him, If thou canst believe, all things are possible to him that believeth.', ref: 'Mark 9:23' },
-      pt: { text: 'Jesus disse-lhe: Se tu podes crer; tudo é possível ao que crê.', ref: 'Marcos 9:23' }
+      pt: { text: 'E Jesus disse-lhe: Se tu podes crer, tudo é possível ao que crê.', ref: 'Marcos 9:23' }
     },
     {
-      en: { text: 'The joy of the Lord is your strength.', ref: 'Nehemiah 8:10' },
-      pt: { text: 'A alegria do Senhor é a vossa força.', ref: 'Neemias 8:10' }
+      en: {
+        text: 'Then he said unto them, Go your way, eat the fat, and drink the sweet, and send portions unto them for whom nothing is prepared: for this day is holy unto our Lord: neither be ye sorry; for the joy of the Lord is your strength.',
+        ref: 'Nehemiah 8:10'
+      },
+      pt: {
+        text: 'Disse-lhes mais: Ide, comei as gorduras, e bebei as doçuras, e enviai porções aos que não têm nada preparado para si; porque este dia é consagrado ao nosso Senhor; portanto não vos entristeçais, porque a alegria do Senhor é a vossa força.',
+        ref: 'Neemias 8:10'
+      }
     },
     {
       en: { text: 'Commit thy works unto the Lord, and thy thoughts shall be established.', ref: 'Proverbs 16:3' },
@@ -93,32 +129,37 @@
       pt: { text: 'Não se turbe o vosso coração; credes em Deus, crede também em mim.', ref: 'João 14:1' }
     },
     {
-      en: { text: 'My grace is sufficient for thee: for my strength is made perfect in weakness.', ref: '2 Corinthians 12:9' },
-      pt: { text: 'A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.', ref: '2 Coríntios 12:9' }
+      en: {
+        text: 'And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me.',
+        ref: '2 Corinthians 12:9'
+      },
+      pt: {
+        text: 'E disse-me: A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza. De boa vontade, pois, me gloriarei nas minhas fraquezas, para que em mim habite o poder de Cristo.',
+        ref: '2 Coríntios 12:9'
+      }
     },
     {
-      en: { text: 'Seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.', ref: 'Matthew 6:33' },
-      pt: { text: 'Buscai primeiro o reino de Deus, e a sua justiça, e todas estas coisas vos serão acrescentadas.', ref: 'Mateus 6:33' }
+      en: {
+        text: 'But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.',
+        ref: 'Matthew 6:33'
+      },
+      pt: {
+        text: 'Mas buscai primeiro o reino de Deus, e a sua justiça, e todas estas coisas vos serão acrescentadas.',
+        ref: 'Mateus 6:33'
+      }
     }
   ];
 
   let activeVerse = null;
   let activeLang = 'en';
 
-  function escapeHtml(value) {
-    return String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
   function readLang() {
     const fromSsd = window.DoubleYScreenDisplay?.getLang?.()
       || window.DoubleYScreenDisplay?.getLanguage?.();
     if (fromSsd === 'pt' || fromSsd === 'en') return fromSsd;
     try {
-      const stored = window.sessionStorage.getItem('doubley_screen_display_lang');
+      const stored = window.sessionStorage.getItem('doubley_screen_display_lang')
+        || window.localStorage.getItem('doubley-site-lang');
       if (stored === 'pt' || stored === 'en') return stored;
     } catch {
       /* ignore */
@@ -188,13 +229,18 @@
 
   function renderContent(root) {
     if (!root || !activeVerse) return;
-    const pack = activeVerse[activeLang] || activeVerse.en;
+    const pack = activeVerse[activeLang] || activeVerse.en || {};
     const quoteEl = root.querySelector('[data-verse-text]');
     const refEl = root.querySelector('[data-verse-ref]');
     const titleEl = root.querySelector('[data-verse-title]');
+    const fullText = String(pack.text || '').trim();
+    const fullRef = String(pack.ref || '').trim();
     if (titleEl) titleEl.textContent = activeLang === 'pt' ? 'Versículo do dia' : 'Verse of the day';
-    if (quoteEl) quoteEl.textContent = `“${pack.text}”`;
-    if (refEl) refEl.textContent = pack.ref;
+    if (quoteEl) {
+      quoteEl.textContent = fullText ? `“${fullText}”` : '';
+      quoteEl.setAttribute('title', fullText);
+    }
+    if (refEl) refEl.textContent = fullRef;
     root.querySelectorAll('[data-lang]').forEach((btn) => {
       const on = btn.getAttribute('data-lang') === activeLang;
       btn.classList.toggle('is-active', on);
@@ -231,7 +277,7 @@
           </div>
         </div>
         <div class="bible-verse-body">
-          <p class="bible-verse-kicker" data-verse-title>Verse of the day</p>
+          <p class="bible-verse-kicker" id="bibleVerseTitle" data-verse-title>Verse of the day</p>
           <blockquote class="bible-verse-quote" data-verse-text></blockquote>
           <cite class="bible-verse-ref" data-verse-ref></cite>
         </div>
@@ -274,9 +320,6 @@
 
   async function show() {
     if (alreadyShown()) return false;
-    const page = String(window.location.pathname || '').split('/').pop() || '';
-    // Prefer home after login; still allow if settings enabled and user lands elsewhere.
-    void page;
     const enabled = await shouldShow();
     if (!enabled) {
       markShown();
