@@ -257,15 +257,22 @@ async function protectPages(req, res, next) {
         return next();
       }
 
-      const allowed = await userApplicationService.hasApplicationAccess(userId, pageApp, false);
+      const accessibleApps = await userApplicationService.listAccessibleApplications(userId);
+      const appNames = accessibleApps.map((app) => app.syapNmApplication).filter(Boolean);
+      const normalizedAppNames = appNames.map((name) => String(name).trim().toLowerCase());
+      const requestedFile = path.replace(/^\//, '').toLowerCase();
+      const allowed = normalizedAppNames.includes(String(pageApp).toLowerCase())
+        || (requestedFile && normalizedAppNames.includes(requestedFile));
 
       if (allowed) {
         return next();
       }
 
-      const accessibleApps = await userApplicationService.listAccessibleApplications(userId);
-      const appNames = accessibleApps.map((app) => app.syapNmApplication).filter(Boolean);
-      if (appNames.includes('warehouse.html') || appNames.includes('warehouse-home.html')) {
+      const isCurrentPath = (app) => `/${app}`.toLowerCase() === path.toLowerCase()
+        || (path === '/' && app === 'warehouse.html');
+
+      if ((appNames.includes('warehouse.html') || appNames.includes('warehouse-home.html'))
+        && !isCurrentPath('warehouse-home.html')) {
         return res.redirect('/warehouse-home.html');
       }
       // Prefer general apps over tablet search when bouncing unauthorized pages.
@@ -276,7 +283,8 @@ async function protectPages(req, res, next) {
         'picking.html',
         'Search-Product-Tablet.html'
       ];
-      const firstApp = preferred.find((app) => appNames.includes(app)) || appNames[0];
+      const firstApp = preferred.find((app) => appNames.includes(app) && !isCurrentPath(app))
+        || appNames.find((app) => !isCurrentPath(app));
       if (firstApp) {
         return res.redirect(`/${firstApp}`);
       }
