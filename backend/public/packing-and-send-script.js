@@ -4,10 +4,15 @@
   const packingIdInput = document.getElementById('packingId');
   const itemsContainer = document.getElementById('itemsContainer');
   const photoPreview = document.getElementById('photoPreview');
-  const photoInput = document.getElementById('photoInput');
+  const cameraInput = document.getElementById('cameraInput');
+  const uploadInput = document.getElementById('uploadInput');
   const ocrStatus = document.getElementById('ocrStatus');
+  const readPhotoBtn = document.getElementById('readPhotoBtn');
+  const skipOcrBtn = document.getElementById('skipOcrBtn');
   let photoDataUrl = null;
   let ocrWorkerPromise = null;
+  let ocrRunId = 0;
+  let ocrBusy = false;
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -45,9 +50,12 @@
     if (!photoPreview) return;
     if (!photoDataUrl) {
       photoPreview.textContent = 'No photo yet';
+      if (readPhotoBtn) readPhotoBtn.hidden = true;
+      if (skipOcrBtn) skipOcrBtn.hidden = true;
       return;
     }
     photoPreview.innerHTML = `<img src="${photoDataUrl}" alt="Picking note photo">`;
+    if (readPhotoBtn) readPhotoBtn.hidden = ocrBusy;
   }
 
   function addItemRow(item = {}) {
@@ -286,31 +294,97 @@
     };
   }
 
+  function setOcrBusy(isBusy) {
+    ocrBusy = Boolean(isBusy);
+    if (skipOcrBtn) skipOcrBtn.hidden = !ocrBusy;
+    if (readPhotoBtn) readPhotoBtn.hidden = !photoDataUrl || ocrBusy;
+  }
+
   async function getOcrWorker() {
     if (!window.Tesseract || typeof window.Tesseract.createWorker !== 'function') {
       throw new Error('OCR library failed to load. Refresh the page and try again.');
     }
     if (!ocrWorkerPromise) {
-      ocrWorkerPromise = window.Tesseract.createWorker('eng', 1, {
-        logger: (message) => {
-          if (!message || message.status !== 'recognizing text') return;
-          const pct = Math.round((message.progress || 0) * 100);
-          setOcrStatus(`Reading photo… ${pct}%`);
-        }
-      });
+      ocrWorkerPromise = (async () => {
+        const worker = await window.Tesseract.createWorker('eng', 1, {
+          logger: () => {}
+        });
+        await worker.setParameters({
+          tessedit_pageseg_mode: '6'
+        });
+        return worker;
+      })();
     }
     return ocrWorkerPromise;
   }
 
-  async function extractFromPhoto(dataUrl) {
-    setOcrStatus('Reading photo…');
-    const worker = await getOcrWorker();
-    const result = await worker.recognize(dataUrl);
-    const text = result?.data?.text || '';
-    const parsed = parsePickingNoteText(text);
-    applyParsedNote(parsed);
+  function preloadOcrWorker() {
+    getOcrWorker().catch(() => {});
+  }
 
-    const filled = [
+  function loadImageFromDataUrl(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = dataUrl;
+    });
+  }
+
+  function canvasToDataUrl(canvas, quality) {
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  function buildStoredPhoto(img) {
+    const maxSide = 1400;
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvasToDataUrl(canvas, 0.8);
+  }
+
+  // Crop a region (fractions of the image) and shrink it for fast OCR.
+  function buildRegionOcrImage(img, region) {
+    const sx = Math.floor(img.width * region.x);
+    const sy = Math.floor(img.height * region.y);
+    const sw = Math.max(1, Math.floor(img.width * region.w));
+    const sh = Math.max(1, Math.floor(img.height * region.h));
+    const maxSide = 720;
+    const scale = Math.min(1, maxSide / Math.max(sw, sh));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(sw * scale));
+    canvas.height = Math.max(1, Math.round(sh * scale));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const gray = (data[i] * 0.299) + (data[i + 1] * 0.587) + (data[i + 2] * 0.114);
+      const boosted = gray < 140 ? Math.max(0, gray - 20) : Math.min(255, gray + 20);
+      data[i] = boosted;
+      data[i + 1] = boosted;
+      data[i + 2] = boosted;
+    }
+    ctx.putImageData(imageData, 0, 0);
+    return canvasToDataUrl(canvas, 0.65);
+  }
+
+  function withTimeout(promise, ms, label) {
+    let timer;
+    return Promise.race([
+      promise.finally(() => clearTimeout(timer)),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label || 'timeout')), ms);
+      })
+    ]);
+  }
+
+  function summarizeFilled(parsed) {
+    return [
       parsed.pickingNumber && 'Picking No.',
       parsed.customerCode && 'Customer Code',
       parsed.customerReference && 'Customer Reference',
@@ -318,12 +392,70 @@
       parsed.deliverToAddress && 'Address',
       (parsed.items?.length || parsed.dimensions) && 'Dimensions/Weight'
     ].filter(Boolean);
+  }
 
-    if (!filled.length) {
-      setOcrStatus('Photo loaded. Could not read fields automatically — please fill them manually.');
-      return;
+  async function recognizeRegion(worker, img, region, runId) {
+    if (runId !== ocrRunId) return '';
+    const ocrImage = buildRegionOcrImage(img, region);
+    const result = await withTimeout(worker.recognize(ocrImage), 7000, 'region-timeout');
+    return result?.data?.text || '';
+  }
+
+  async function extractFromPhoto(dataUrl) {
+    const runId = ++ocrRunId;
+    setOcrBusy(true);
+    const started = Date.now();
+    try {
+      setOcrStatus('Photo ready. Reading key areas…');
+      const img = await loadImageFromDataUrl(dataUrl);
+      const worker = await withTimeout(getOcrWorker(), 12000, 'ocr-init-timeout');
+      if (runId !== ocrRunId) return;
+
+      // Read only 3 small areas instead of the whole page (much faster).
+      const regions = [
+        { name: 'header', x: 0.42, y: 0.02, w: 0.56, h: 0.30 },
+        { name: 'address', x: 0.02, y: 0.06, w: 0.48, h: 0.30 },
+        { name: 'footer', x: 0.02, y: 0.62, w: 0.96, h: 0.34 }
+      ];
+
+      let combinedText = '';
+      for (const region of regions) {
+        if (runId !== ocrRunId) return;
+        setOcrStatus(`Reading ${region.name}…`);
+        try {
+          const text = await recognizeRegion(worker, img, region, runId);
+          combinedText += `\n${text}`;
+          const partial = parsePickingNoteText(combinedText);
+          applyParsedNote(partial);
+        } catch {
+          // Continue with next region if one times out.
+        }
+      }
+
+      if (runId !== ocrRunId) return;
+      const parsed = parsePickingNoteText(combinedText);
+      applyParsedNote(parsed);
+      const filled = summarizeFilled(parsed);
+      const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
+      if (!filled.length) {
+        setOcrStatus(`Could not read fields in ${seconds}s. Fill them manually, then Save.`);
+      } else {
+        setOcrStatus(`Filled in ${seconds}s: ${filled.join(', ')}. Check and Save.`);
+      }
+    } catch (error) {
+      if (runId !== ocrRunId) return;
+      setOcrStatus(error.message === 'ocr-init-timeout'
+        ? 'Reader is slow on this device. Fill the fields manually, then Save.'
+        : (error.message || 'Could not read photo. Fill the fields manually.'));
+    } finally {
+      if (runId === ocrRunId) setOcrBusy(false);
     }
-    setOcrStatus(`Photo read. Filled: ${filled.join(', ')}. Check and save.`);
+  }
+
+  function skipReading() {
+    ocrRunId += 1;
+    setOcrBusy(false);
+    setOcrStatus('Reading skipped. Fill the fields manually and Save.');
   }
 
   function readPayload() {
@@ -382,45 +514,49 @@
     }
   }
 
-  function compressImageFile(file) {
+  function readFileAsDataUrl(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('Could not read photo'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxSide = 2000;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.9));
-        };
-        img.onerror = () => reject(new Error('Invalid image'));
-        img.src = reader.result;
-      };
+      reader.onload = () => resolve(reader.result);
       reader.readAsDataURL(file);
     });
   }
 
-  photoInput?.addEventListener('change', async () => {
-    const file = photoInput.files && photoInput.files[0];
+  async function handlePhotoFile(file, inputEl) {
     if (!file) return;
     try {
-      const dataUrl = await compressImageFile(file);
-      setPhoto(dataUrl);
-      await extractFromPhoto(dataUrl);
+      setOcrStatus('Photo loaded. You can fill fields now while reading runs…');
+      const originalDataUrl = await readFileAsDataUrl(file);
+      const img = await loadImageFromDataUrl(originalDataUrl);
+      const storedPhoto = buildStoredPhoto(img);
+      setPhoto(storedPhoto);
+      // Do not block the form: reading continues in background.
+      extractFromPhoto(storedPhoto);
     } catch (error) {
-      setOcrStatus(error.message || 'Could not read photo');
+      setOcrStatus(error.message || 'Could not load photo');
       window.alert(error.message || 'Could not load photo');
     } finally {
-      photoInput.value = '';
+      if (inputEl) inputEl.value = '';
     }
+  }
+
+  cameraInput?.addEventListener('change', () => {
+    handlePhotoFile(cameraInput.files && cameraInput.files[0], cameraInput);
+  });
+  uploadInput?.addEventListener('change', () => {
+    handlePhotoFile(uploadInput.files && uploadInput.files[0], uploadInput);
   });
 
+  readPhotoBtn?.addEventListener('click', () => {
+    if (!photoDataUrl || ocrBusy) return;
+    extractFromPhoto(photoDataUrl);
+  });
+  skipOcrBtn?.addEventListener('click', skipReading);
+
   document.getElementById('clearPhotoBtn')?.addEventListener('click', () => {
+    ocrRunId += 1;
+    setOcrBusy(false);
     setPhoto(null);
     setOcrStatus('');
   });
@@ -456,4 +592,7 @@
   } else {
     clearForm();
   }
+
+  // Warm OCR in the background so the first photo is much faster.
+  preloadOcrWorker();
 })();
