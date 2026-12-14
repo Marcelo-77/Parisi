@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="warehouse-styles.css">
   <link rel="stylesheet" href="pesquisa-styles.css">
-  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215date2">
+  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215freight2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
@@ -94,23 +94,29 @@
               <label for="deliverToAddress"><i class="fas fa-map-marker-alt"></i> Deliver to (Address)</label>
               <textarea id="deliverToAddress" maxlength="500" placeholder="Address from the picking note"></textarea>
             </div>
-            <div class="form-group">
-              <label for="packCount"><i class="fas fa-layer-group"></i> Qty *</label>
-              <input type="number" id="packCount" min="1" max="40" step="1" value="1" title="Number of dimension rows to fill">
-            </div>
-            <div class="form-group">
-              <label for="trackingNumber"><i class="fas fa-truck"></i> Tracking Number</label>
-              <input type="text" id="trackingNumber" maxlength="80" placeholder="Fill later if needed">
-            </div>
-            <div class="form-group">
-              <label for="transport"><i class="fas fa-shipping-fast"></i> Transport</label>
-              <select id="transport">
-                <option value="">— Select later —</option>
-                <option value="allied">Allied</option>
-                <option value="australia_post">Australia Post</option>
-                <option value="fastway">Fastway</option>
-                <option value="others">Others</option>
-              </select>
+            <div class="form-group pwp-span-3 pwp-freight-row">
+              <div class="pwp-qty-wrap">
+                <label for="packCount"><i class="fas fa-layer-group"></i> Qty *</label>
+                <input type="number" id="packCount" class="pwp-qty-input" min="1" max="40" step="1" value="1" title="Number of dimension rows to fill">
+              </div>
+              <div class="pwp-tracking-wrap">
+                <label for="trackingNumber"><i class="fas fa-truck"></i> Tracking Number</label>
+                <input type="text" id="trackingNumber" maxlength="80" placeholder="Fill later if needed">
+              </div>
+              <div class="pwp-freight-wrap">
+                <label for="freightAmount"><i class="fas fa-dollar-sign"></i> Freight</label>
+                <input type="number" id="freightAmount" class="pwp-freight-input" min="0" step="0.01" placeholder="0.00" title="Freight value">
+              </div>
+              <div class="pwp-transport-wrap">
+                <label for="transport"><i class="fas fa-shipping-fast"></i> Transport</label>
+                <select id="transport">
+                  <option value="">— Select later —</option>
+                  <option value="allied">Allied</option>
+                  <option value="australia_post">Australia Post</option>
+                  <option value="fastway">Fastway</option>
+                  <option value="others">Others</option>
+                </select>
+              </div>
             </div>
             <div class="form-group pwp-span-3">
               <label for="notes"><i class="fas fa-sticky-note"></i> Notes</label>
@@ -137,6 +143,6 @@
     </main>
   </div>
 
-  <script src="packing-and-send-script.js?v=20261215date1"></script>
+  <script src="packing-and-send-script.js?v=20261215freight1"></script>
 </body>
 </html>

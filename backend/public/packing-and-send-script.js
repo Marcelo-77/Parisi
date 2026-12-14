@@ -220,7 +220,7 @@
   function clearForm() {
     packingIdInput.value = '';
     ['pickingNumber', 'customerCode', 'customerReference', 'soNumber', 'deliverToAddress',
-      'trackingNumber', 'notes'].forEach((id) => setField(id, ''));
+      'trackingNumber', 'freightAmount', 'notes'].forEach((id) => setField(id, ''));
     setField('packCount', '1');
     setField('transport', '');
     setField('uploadDate', todayLocalIsoDate());
@@ -239,6 +239,7 @@
     setField('soNumber', data.soNumber);
     setField('deliverToAddress', data.deliverToAddress);
     setField('trackingNumber', data.trackingNumber);
+    setField('freightAmount', data.freightAmount != null ? String(data.freightAmount) : '');
     setField('transport', data.transport || '');
     setField('notes', data.notes);
     setField('uploadDate', toDateInputValue(data.createdAt));
@@ -525,6 +526,7 @@
       packType: selectedPackType(),
       packCount: String(items.length || desiredRowCount()),
       trackingNumber: fieldValue('trackingNumber'),
+      freightAmount: fieldValue('freightAmount'),
       transport: fieldValue('transport'),
       notes: fieldValue('notes'),
       // Picking-note photos are for OCR only and are not stored.

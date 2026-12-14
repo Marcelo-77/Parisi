@@ -334,6 +334,7 @@ async function initDatabase() {
         pack_count INTEGER,
         photo_path VARCHAR(255),
         tracking_number VARCHAR(80),
+        freight_amount NUMERIC(12,2),
         transport VARCHAR(40),
         notes TEXT,
         created_by VARCHAR(100),
@@ -341,6 +342,7 @@ async function initDatabase() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await query(`ALTER TABLE packing_with_pallet ADD COLUMN IF NOT EXISTS freight_amount NUMERIC(12,2)`);
     await query(`
       CREATE TABLE IF NOT EXISTS packing_with_pallet_item (
         id BIGSERIAL PRIMARY KEY,
