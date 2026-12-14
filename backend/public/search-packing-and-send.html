@@ -57,6 +57,10 @@
               <label for="filterTracking"><i class="fas fa-truck"></i> Tracking Number</label>
               <input type="text" id="filterTracking" maxlength="80">
             </div>
+            <div class="form-group">
+              <label for="filterUploadDate"><i class="fas fa-calendar-day"></i> Upload Date</label>
+              <input type="date" id="filterUploadDate" title="Search by the day the packing was uploaded">
+            </div>
           </div>
           <div class="pwp-actions" style="margin-top:12px">
             <button type="button" class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i> Search</button>
@@ -72,6 +76,7 @@
             <table class="pwp-table">
               <thead>
                 <tr>
+                  <th>Upload Date</th>
                   <th>Picking No.</th>
                   <th>Customer</th>
                   <th>SO</th>
@@ -84,7 +89,7 @@
                 </tr>
               </thead>
               <tbody id="resultsBody">
-                <tr><td colspan="9">Use Search to load records.</td></tr>
+                <tr><td colspan="10">Use Search to load records.</td></tr>
               </tbody>
             </table>
           </div>
@@ -93,6 +98,6 @@
     </main>
   </div>
 
-  <script src="search-packing-and-send-script.js?v=20261214pwp1"></script>
+  <script src="search-packing-and-send-script.js?v=20261215date1"></script>
 </body>
 </html>

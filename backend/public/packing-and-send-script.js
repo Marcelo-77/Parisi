@@ -197,12 +197,33 @@
     }
   }
 
+  function todayLocalIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function toDateInputValue(value) {
+    if (!value) return todayLocalIsoDate();
+    const raw = String(value);
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return todayLocalIsoDate();
+    const y = parsed.getFullYear();
+    const m = String(parsed.getMonth() + 1).padStart(2, '0');
+    const d = String(parsed.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
   function clearForm() {
     packingIdInput.value = '';
     ['pickingNumber', 'customerCode', 'customerReference', 'soNumber', 'deliverToAddress',
       'trackingNumber', 'notes'].forEach((id) => setField(id, ''));
     setField('packCount', '1');
     setField('transport', '');
+    setField('uploadDate', todayLocalIsoDate());
     setPhotoKind('picking_note');
     setPhoto(null);
     setOcrStatus('');
@@ -220,6 +241,7 @@
     setField('trackingNumber', data.trackingNumber);
     setField('transport', data.transport || '');
     setField('notes', data.notes);
+    setField('uploadDate', toDateInputValue(data.createdAt));
     if (data.photoUrl) {
       setPhotoKind('product');
       photoDataUrl = null;

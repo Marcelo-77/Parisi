@@ -143,6 +143,10 @@ async function ensureTables() {
     CREATE INDEX IF NOT EXISTS idx_packing_with_pallet_customer
     ON ${TABLE} (customer_code)
   `);
+  await query(`
+    CREATE INDEX IF NOT EXISTS idx_packing_with_pallet_created
+    ON ${TABLE} (created_at)
+  `);
 }
 
 async function list(filters = {}) {
@@ -173,6 +177,13 @@ async function list(filters = {}) {
   if (filters.trackingNumber) {
     where.push(`tracking_number ILIKE $${idx++}`);
     values.push(`%${String(filters.trackingNumber).trim()}%`);
+  }
+  if (filters.uploadDate) {
+    const day = String(filters.uploadDate).trim().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      where.push(`created_at::date = $${idx++}::date`);
+      values.push(day);
+    }
   }
 
   const sql = `
