@@ -204,60 +204,77 @@ function pushUniqueItem(items, item) {
 
 function extractPackItems(flat) {
   const items = [];
-  // Pallet/Skid/Box N: dims - weight  (also OCR: Pel, Pal, fal, Jel, Pai, diel, adel)
-  const multiRe = /(?:Pallet|Skid|Box|Pel\w*|Pal\w*|Pai\w*|fel\w*|fal\w*|Jel\w*|diel|adel|oiet|falie|falle)\s*(\d{1,2}|X)?\s*[:.X\-]?\s*([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[x×*]\s*[A-Za-z0-9]{1,4})?(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
-  let multiMatch;
-  while ((multiMatch = multiRe.exec(flat)) !== null) {
-    const dims = parseDimensionsChunk(multiMatch[2]) || parsePartialDimensions(multiMatch[2]);
-    if (!dims) continue;
-    const labelType = /skid/i.test(multiMatch[0]) ? 'skid'
-      : /box/i.test(multiMatch[0]) ? 'box'
-        : 'pallet';
-    const num = /^\d+$/.test(multiMatch[1] || '') ? multiMatch[1] : String(items.length + 1);
-    pushUniqueItem(items, {
-      label: `${labelType[0].toUpperCase()}${labelType.slice(1)} ${num}`,
-      packType: labelType,
-      ...dims
-    });
-  }
 
-  // Numbered handwritten lines: "1: 153 x 90 x 164 - 115" or "2 453x90 x"
-  const numberedRe = /(?:^|[^\d])(\d{1,2})\s*[:.X\-\s]\s*([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[x×*]\s*[A-Za-z0-9]{1,4})?(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
-  let numberedMatch;
-  while ((numberedMatch = numberedRe.exec(flat)) !== null) {
-    const dims = parseDimensionsChunk(numberedMatch[2]) || parsePartialDimensions(numberedMatch[2]);
-    if (!dims) continue;
+  // 1) Printed/hand footer "Dimensions: 130 x 110 x 87" (highest priority for single pallet)
+  const dimLabelRe = /Dimen\w*\s*[:.|]?\s*([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[x×*]\s*[A-Za-z0-9]{1,4})?(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
+  let dimLabelMatch;
+  while ((dimLabelMatch = dimLabelRe.exec(flat)) !== null) {
+    let chunk = dimLabelMatch[1];
+    let dims = parseDimensionsChunk(chunk) || parsePartialDimensions(chunk);
+    // OCR often drops height on the Dimensions line: "A30x Mox" + nearby "RY"/"87"
+    if (dims && dims.heightCm == null) {
+      const after = flat.slice(dimLabelMatch.index, dimLabelMatch.index + 80);
+      const heightHint = firstMatch(after, [
+        /\b(RF|RY|R7|87|86|84)\b/i,
+        /\b(\d{2,3})\b/
+      ]);
+      const heightCm = ocrDimTokenToNumber(heightHint, 'height');
+      if (plausibleDim(heightCm)) dims.heightCm = heightCm;
+    }
+    if (!dims || (!dims.lengthCm && !dims.widthCm)) continue;
+    if (dims.heightCm == null && dims.lengthCm != null && dims.widthCm != null) {
+      // still accept LxW from Dimensions label
+    } else if (dims.heightCm == null) {
+      continue;
+    }
     pushUniqueItem(items, {
-      label: `Pallet ${numberedMatch[1]}`,
+      label: `Pallet ${items.length + 1}`,
       packType: 'pallet',
       ...dims
     });
   }
 
-  // Any standalone LxWxH triples (printed Dimensions line or pen).
-  const tripleRe = /([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
-  let tripleMatch;
-  let index = items.length + 1;
-  while ((tripleMatch = tripleRe.exec(flat)) !== null) {
-    const dims = parseDimensionsChunk(tripleMatch[1]);
-    if (!dims) continue;
-    pushUniqueItem(items, {
-      label: `Pallet ${index}`,
-      packType: 'pallet',
-      ...dims
-    });
-    index += 1;
-    if (index > 8) break;
-  }
+  // If footer Dimensions line already gave a solid row, skip noisy fallbacks.
+  const hasFooterDims = items.some((item) => item.lengthCm != null && item.widthCm != null);
 
-  // Partial LxW fragments from weak handwriting OCR (require height to avoid product codes).
-  if (!items.length) {
-    const partialRe = /([A-Za-z0-9]{2,4})\s*[x×*]\s*([A-Za-z0-9]{2,4})\s*[x×*]\s*([A-Za-z0-9]{1,4})/gi;
-    let partialMatch;
-    index = 1;
-    while ((partialMatch = partialRe.exec(flat)) !== null) {
-      const dims = parsePartialDimensions(partialMatch[0]);
-      if (!dims || dims.heightCm == null) continue;
+  if (!hasFooterDims) {
+    // Pallet/Skid/Box N: dims - weight  (also OCR: Pel, Pal, fal, Jel, Pai, diel, adel)
+    const multiRe = /(?:Pallet|Skid|Box|Pel\w*|Pal\w*|Pai\w*|fel\w*|fal\w*|Jel\w*|diel|adel|oiet|falie|falle)\s*(\d{1,2}|X)?\s*[:.X\-]?\s*([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[x×*]\s*[A-Za-z0-9]{1,4})?(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
+    let multiMatch;
+    while ((multiMatch = multiRe.exec(flat)) !== null) {
+      const dims = parseDimensionsChunk(multiMatch[2]) || parsePartialDimensions(multiMatch[2]);
+      if (!dims) continue;
+      const labelType = /skid/i.test(multiMatch[0]) ? 'skid'
+        : /box/i.test(multiMatch[0]) ? 'box'
+          : 'pallet';
+      const num = /^\d+$/.test(multiMatch[1] || '') ? multiMatch[1] : String(items.length + 1);
+      pushUniqueItem(items, {
+        label: `${labelType[0].toUpperCase()}${labelType.slice(1)} ${num}`,
+        packType: labelType,
+        ...dims
+      });
+    }
+
+    // Numbered handwritten lines: "1: 153 x 90 x 164 - 115" or "2 453x90 x"
+    const numberedRe = /(?:^|[^\d])(\d{1,2})\s*[:.X\-\s]\s*([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[x×*]\s*[A-Za-z0-9]{1,4})?(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
+    let numberedMatch;
+    while ((numberedMatch = numberedRe.exec(flat)) !== null) {
+      const dims = parseDimensionsChunk(numberedMatch[2]) || parsePartialDimensions(numberedMatch[2]);
+      if (!dims) continue;
+      pushUniqueItem(items, {
+        label: `Pallet ${numberedMatch[1]}`,
+        packType: 'pallet',
+        ...dims
+      });
+    }
+
+    // Any standalone LxWxH triples (printed Dimensions line or pen).
+    const tripleRe = /([A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}\s*[x×*]\s*[A-Za-z0-9]{1,4}(?:\s*[-–:]?\s*[A-Za-z0-9]{1,4}\s*(?:kg|kgs|k)?)?)/gi;
+    let tripleMatch;
+    let index = items.length + 1;
+    while ((tripleMatch = tripleRe.exec(flat)) !== null) {
+      const dims = parseDimensionsChunk(tripleMatch[1]);
+      if (!dims) continue;
       pushUniqueItem(items, {
         label: `Pallet ${index}`,
         packType: 'pallet',
@@ -266,17 +283,40 @@ function extractPackItems(flat) {
       index += 1;
       if (index > 8) break;
     }
-  }
 
-  // Glued handwriting: "153590" / "15300. 464- 51" => 153 x 90 x 164 - 115
-  // Prefer these over a single printed Dimensions line when pen notes exist.
-  const gluedItems = extractGluedHandwritingItems(flat);
-  if (gluedItems.length) {
-    if (!items.length || (items.length === 1 && gluedItems.length >= 1 && items[0].weightKg == null)) {
-      // Replace weak single footer dim with clearer pen lines when available.
-      if (items.length === 1 && gluedItems.some((item) => item.lengthCm !== items[0].lengthCm)) {
-        items.splice(0, items.length);
+    // Partial LxW fragments from weak handwriting OCR (require height to avoid product codes).
+    if (!items.length) {
+      const partialRe = /([A-Za-z0-9]{2,4})\s*[x×*]\s*([A-Za-z0-9]{2,4})\s*[x×*]\s*([A-Za-z0-9]{1,4})/gi;
+      let partialMatch;
+      index = 1;
+      while ((partialMatch = partialRe.exec(flat)) !== null) {
+        const dims = parsePartialDimensions(partialMatch[0]);
+        if (!dims || dims.heightCm == null) continue;
+        pushUniqueItem(items, {
+          label: `Pallet ${index}`,
+          packType: 'pallet',
+          ...dims
+        });
+        index += 1;
+        if (index > 8) break;
       }
+    }
+
+    // Glued handwriting: "153590" / "15300. 464- 51" => 153 x 90 x 164 - 115
+    const gluedItems = extractGluedHandwritingItems(flat);
+    if (gluedItems.length) {
+      if (!items.length || (items.length === 1 && gluedItems.length >= 1 && items[0].weightKg == null)) {
+        if (items.length === 1 && gluedItems.some((item) => item.lengthCm !== items[0].lengthCm)) {
+          items.splice(0, items.length);
+        }
+        gluedItems.forEach((item) => pushUniqueItem(items, item));
+      }
+    }
+  } else {
+    // Multi-pallet pen notes can still add extra rows beyond the footer Dimensions line.
+    const gluedItems = extractGluedHandwritingItems(flat);
+    if (gluedItems.length > 1) {
+      items.splice(0, items.length);
       gluedItems.forEach((item) => pushUniqueItem(items, item));
     }
   }
