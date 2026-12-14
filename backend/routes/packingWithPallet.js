@@ -2,6 +2,7 @@ const express = require('express');
 const { body, param, query: queryValidator, validationResult } = require('express-validator');
 const packingWithPalletService = require('../services/packingWithPalletService');
 const pickingNoteOcrService = require('../services/pickingNoteOcrService');
+const customerService = require('../services/customerService');
 const { getSessionUserKey } = require('../middleware/auth');
 
 const router = express.Router();
@@ -22,7 +23,32 @@ router.post(
   async (req, res) => {
     try {
       const result = await pickingNoteOcrService.recognize(req.body.imageDataUrl);
-      res.json({ success: true, text: result.text, fields: result.fields });
+      const fields = result.fields || {};
+      let customerAddressUpdate = { updated: false, reason: 'skipped' };
+
+      if (fields.customerCode && fields.deliverToAddress) {
+        try {
+          customerAddressUpdate = await customerService.fillAddressIfEmpty(
+            fields.customerCode,
+            fields.deliverToAddress
+          );
+          if (customerAddressUpdate.updated) {
+            console.log(
+              `Customer ${fields.customerCode}: address filled from picking note OCR`
+            );
+          }
+        } catch (customerError) {
+          console.warn('Customer address fill skipped:', customerError.message || customerError);
+          customerAddressUpdate = { updated: false, reason: 'error' };
+        }
+      }
+
+      res.json({
+        success: true,
+        text: result.text,
+        fields,
+        customerAddressUpdate
+      });
     } catch (error) {
       console.error('Error running packing OCR:', error);
       res.status(400).json({ success: false, error: error.message || 'OCR failed' });

@@ -94,6 +94,41 @@ async function getById(id) {
   return mapRow(result.rows[0]);
 }
 
+async function getByCode(code) {
+  const cleaned = String(code || '').trim();
+  if (!cleaned) return null;
+  const result = await query(
+    `SELECT cust_cd_id, cust_nm_customer, cust_cd_code, cust_ds_address,
+            cust_ds_region, cust_ds_phone, cust_ds_category
+     FROM ${TABLE}
+     WHERE UPPER(TRIM(cust_cd_code)) = UPPER($1)
+     LIMIT 1`,
+    [cleaned]
+  );
+  return mapRow(result.rows[0]);
+}
+
+/**
+ * If customer exists and master address is empty, fill it from picking-note OCR.
+ * @returns {Promise<{ updated: boolean, reason: string, customer?: object }>}
+ */
+async function fillAddressIfEmpty(customerCode, address) {
+  const code = String(customerCode || '').trim();
+  const nextAddress = String(address || '').trim().replace(/\s+/g, ' ').substring(0, 100);
+  if (!code || nextAddress.length < 8) {
+    return { updated: false, reason: 'missing_data' };
+  }
+
+  const customer = await getByCode(code);
+  if (!customer) return { updated: false, reason: 'not_found' };
+
+  const current = customer.custDsAddress != null ? String(customer.custDsAddress).trim() : '';
+  if (current) return { updated: false, reason: 'has_address', customer };
+
+  const updated = await update(customer.custCdId, { custDsAddress: nextAddress });
+  return { updated: true, reason: 'filled', customer: updated };
+}
+
 async function create(data) {
   const { name, code, address, region, phone, category } = normalizePayload(data);
   if (!name && !code) throw new Error('Customer name or code is required.');
@@ -150,4 +185,4 @@ async function update(id, data) {
   }
 }
 
-module.exports = { list, getById, create, update };
+module.exports = { list, getById, getByCode, create, update, fillAddressIfEmpty };
