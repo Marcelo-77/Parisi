@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="screen-display-boot.js?v=20261214menu1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Double-Y Warehouse System - Search Customer</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="warehouse-styles.css">
+  <link rel="stylesheet" href="pesquisa-styles.css">
+  <link rel="stylesheet" href="customer-styles.css?v=20261214cust1">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="search-customer-page">
+  <script src="auth-check.js"></script>
+  <script src="header-menu.js"></script>
+  <script src="menu-access.js?v=20261214menu1"></script>
+  <script src="dev-environment-badge.js"></script>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-stats-row" style="display:none"></div>
+      <div class="header-content">
+        <h1><i class="fas fa-warehouse"></i> Double-Y Warehouse System</h1>
+        <p class="header-search-users-label">Search Customer</p>
+        <div class="header-actions" id="standardHeaderMenuMount"></div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="scustomer-layout">
+        <div class="scustomer-intro">
+          <div class="scustomer-intro-text">
+            <h2><i class="fas fa-search"></i> Search Customer</h2>
+            <p>Filter by code, name, region, phone or category.</p>
+          </div>
+        </div>
+
+        <section class="scustomer-card">
+          <div class="scustomer-card-head">
+            <h3><i class="fas fa-filter"></i> Filters</h3>
+            <span class="scustomer-card-tag">Customer</span>
+          </div>
+          <div class="scustomer-grid">
+            <div class="filter-group">
+              <label for="filterCode"><i class="fas fa-barcode"></i> Cust Code</label>
+              <input type="text" id="filterCode" maxlength="20">
+            </div>
+            <div class="filter-group">
+              <label for="filterName"><i class="fas fa-building"></i> Customer Name</label>
+              <input type="text" id="filterName" maxlength="100" list="customerNameOptions">
+              <datalist id="customerNameOptions"></datalist>
+            </div>
+            <div class="filter-group">
+              <label for="filterRegion"><i class="fas fa-map"></i> Region</label>
+              <input type="text" id="filterRegion" maxlength="20">
+            </div>
+            <div class="filter-group">
+              <label for="filterPhone"><i class="fas fa-phone"></i> Phone</label>
+              <input type="text" id="filterPhone" maxlength="30">
+            </div>
+            <div class="filter-group">
+              <label for="filterCategory"><i class="fas fa-tags"></i> Category</label>
+              <input type="text" id="filterCategory" maxlength="20">
+            </div>
+          </div>
+        </section>
+
+        <div class="scustomer-actions">
+          <button type="button" class="btn btn-search" id="searchBtn"><i class="fas fa-search"></i> Search</button>
+          <button type="button" class="btn btn-clear" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
+          <a class="btn btn-create" href="new-customer.html"><i class="fas fa-plus"></i> New Customer</a>
+          <a class="btn btn-close" href="warehouse-home.html"><i class="fas fa-times"></i> Close</a>
+        </div>
+
+        <section class="scustomer-card scustomer-card-results">
+          <div class="scustomer-card-head">
+            <h3><i class="fas fa-list"></i> Results</h3>
+            <div class="scustomer-results-meta">
+              <span class="scustomer-card-tag" id="resultCount">0 records</span>
+            </div>
+          </div>
+          <div class="scustomer-table-wrap">
+            <div class="scustomer-loading" id="loadingOverlay" hidden>
+              <i class="fas fa-spinner fa-spin"></i> Loading...
+            </div>
+            <table class="scustomer-table">
+              <thead>
+                <tr>
+                  <th>Cust Code</th>
+                  <th>Customer Name</th>
+                  <th>Region</th>
+                  <th>Phone</th>
+                  <th>Category</th>
+                  <th class="th-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr><td colspan="6">Use Search to load customers.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="customerViewDialog" class="customer-dialog">
+    <div class="customer-dialog-body">
+      <h3>Customer</h3>
+      <p id="customerViewContent"></p>
+    </div>
+    <div class="customer-dialog-actions">
+      <button type="button" class="btn btn-primary" id="customerViewClose">Close</button>
+    </div>
+  </dialog>
+
+  <script src="search-customer-script.js?v=20261214cust2"></script>
+</body>
+</html>

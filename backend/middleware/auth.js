@@ -14,7 +14,9 @@ const PAGE_ACCESS_ALIASES = {
   'warehouse-home.html': 'warehouse.html',
   'Setting-Screen-Display.html': 'System-settings.html',
   'New-Company.html': 'warehouse.html',
-  'search-company.html': 'warehouse.html'
+  'search-company.html': 'warehouse.html',
+  'new-customer.html': 'customer.html',
+  'search-customer.html': 'customer.html'
 };
 
 function signToken(payload) {

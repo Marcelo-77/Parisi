@@ -308,11 +308,18 @@ async function initDatabase() {
     await query(`
       CREATE TABLE IF NOT EXISTS customer (
         cust_cd_id       SERIAL PRIMARY KEY,
-        cust_nm_customer VARCHAR(50),
+        cust_nm_customer VARCHAR(100),
         cust_cd_code     VARCHAR(20),
-        cust_ds_address  VARCHAR(100)
+        cust_ds_address  VARCHAR(100),
+        cust_ds_region   VARCHAR(20),
+        cust_ds_phone    VARCHAR(30),
+        cust_ds_category VARCHAR(20)
       )
     `);
+    await query(`ALTER TABLE customer ADD COLUMN IF NOT EXISTS cust_ds_region VARCHAR(20)`);
+    await query(`ALTER TABLE customer ADD COLUMN IF NOT EXISTS cust_ds_phone VARCHAR(30)`);
+    await query(`ALTER TABLE customer ADD COLUMN IF NOT EXISTS cust_ds_category VARCHAR(20)`);
+    await query(`ALTER TABLE customer ALTER COLUMN cust_nm_customer TYPE VARCHAR(100)`);
     console.log('✅ Tabela customer criada/verificada');
 
     // movement: adicionar FK para customer (cust_cd_id)
@@ -380,6 +387,8 @@ async function initDatabase() {
       { application: 'New-Company.html', menuName: 'Master_Data_Company_New' },
       { application: 'search-company.html', menuName: 'Master_Data_Company_Search' },
       { application: 'customer.html', menuName: 'Customer' },
+      { application: 'new-customer.html', menuName: 'Customer_New' },
+      { application: 'search-customer.html', menuName: 'Customer_Search' },
       { application: 'warehouse.html', menuName: 'Product' },
       { application: 'special-search-product.html', menuName: 'Product_Special_Search' },
       { application: 'Search-Product-Tablet.html', menuName: 'Product_Search_Tablet' },

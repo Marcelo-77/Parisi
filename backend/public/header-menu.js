@@ -31,8 +31,8 @@
                                     <i class="fas fa-chevron-right submenu-chevron" aria-hidden="true"></i>
                                 </button>
                                 <div class="dropdown-submenu" aria-hidden="true">
-                                    <a href="customer.html" class="dropdown-item" data-app="customer.html" data-write-menu="true"><i class="fas fa-plus"></i> New Customer</a>
-                                    <a href="customer.html?mode=search" class="dropdown-item" data-app="customer.html"><i class="fas fa-search"></i> Search Customer</a>
+                                    <a href="new-customer.html" class="dropdown-item" data-app="customer.html" data-write-menu="true"><i class="fas fa-plus"></i> New Customer</a>
+                                    <a href="search-customer.html" class="dropdown-item" data-app="customer.html"><i class="fas fa-search"></i> Search Customer</a>
                                 </div>
                             </div>
                             <div class="dropdown-submenu-group" data-submenu="product">
