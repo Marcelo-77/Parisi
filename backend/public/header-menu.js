@@ -213,6 +213,8 @@
                             <a href="picking.html?mode=search" class="dropdown-item" data-app="picking.html"><i class="fas fa-search"></i> Order Sent for Picking</a>
                             <a href="separation-picking.html" class="dropdown-item" data-app="separation-picking.html"><i class="fas fa-box-open"></i> Separation and Picking</a>
                             <a href="double-checking.html" class="dropdown-item" data-app="double-checking.html"><i class="fas fa-clipboard-check"></i> Sent for Double Checking</a>
+                            <a href="packing-and-send.html" class="dropdown-item" data-app="packing-and-send.html" data-write-menu="true"><i class="fas fa-pallet"></i> Packing and Send</a>
+                            <a href="search-packing-and-send.html" class="dropdown-item" data-app="packing-and-send.html"><i class="fas fa-search"></i> Search Packing and Send</a>
                         </div>
                     </div>
                     <div class="church-dropdown">
