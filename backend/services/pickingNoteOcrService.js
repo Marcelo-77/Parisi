@@ -571,7 +571,8 @@ async function extractHandwritingJpeg(resized, left, top, width, height, outWidt
 }
 
 /**
- * Preprocess photo, OCR key regions, parse packing fields.
+ * OCR header only (Picking No / Customer / SO / Address).
+ * Footer pallet/skid/box dimensions are entered manually.
  * @param {string} imageDataUrl
  * @returns {Promise<{ text: string, fields: object }>}
  */
@@ -587,72 +588,38 @@ async function recognize(imageDataUrl) {
   const w = meta.width || 1400;
   const h = meta.height || 1800;
 
-  // Tight right table: Customer Code / Reference / SO
+  // Header only — right codes table, picking no, deliver-to
   const codesBand = await extractJpeg(resized, w * 0.52, h * 0.05, w * 0.46, h * 0.24, 95);
-  // Wider top-right: Picking No.
   const pickingBand = await extractJpeg(resized, w * 0.42, 0, w * 0.56, h * 0.16, 92);
-  // Deliver to
   const leftBand = await extractJpeg(resized, 0, h * 0.04, w * 0.55, h * 0.28, 90);
-  // Printed footer labels + pen on Dimensions/Weight
-  const footerBand = await extractHandwritingJpeg(resized, w * 0.28, h * 0.68, w * 0.70, h * 0.24, 1600, false);
-  // Blank area above footer where multi-pallet pen notes are written
-  const penBand = await extractHandwritingJpeg(resized, 0, h * 0.48, w * 0.78, h * 0.26, 2000, false);
-  const penInk = await extractHandwritingJpeg(resized, 0, h * 0.50, w * 0.75, h * 0.22, 2000, true);
+  // Top strip fallback when individual crops miss values
+  const headerBand = await extractJpeg(resized, 0, 0, w, h * 0.36, 90);
 
   const worker = await getWorker();
   const codesText = await recognizeRegion(worker, codesBand, 6);
   const pickingText = await recognizeRegion(worker, pickingBand, 4);
   const leftText = await recognizeRegion(worker, leftBand, 6);
-  const footerText = await recognizeRegion(
-    worker,
-    footerBand,
-    6,
-    '0123456789xX*:.-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ '
-  );
-  const penText = await recognizeRegion(
-    worker,
-    penBand,
-    6,
-    '0123456789xX*:.-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ '
-  );
-  const penInkText = await recognizeRegion(
-    worker,
-    penInk,
-    6,
-    '0123456789xX*:.-PalletSkidBoxkgKG '
-  );
-  // Digit-focused pass for LxWxH / kg
-  const penDigits = await recognizeRegion(worker, penInk, 11, '0123456789xX*:.- ');
-  const footerDigits = await recognizeRegion(worker, footerBand, 7, '0123456789xX*:.- kgKGDimensionsWeight');
 
-  // Full page only when key codes are still missing (keeps OCR under ~4s).
-  let fullText = '';
+  let headerText = '';
   const early = parsePickingNoteText(`${codesText}\n${pickingText}\n${leftText}`);
   if (!early.pickingNumber || (!early.soNumber && !early.customerCode && !early.customerReference)) {
-    fullText = await recognizeRegion(worker, resized, 3);
+    headerText = await recognizeRegion(worker, headerBand, 3);
   }
 
-  const text = [
-    codesText,
-    pickingText,
-    leftText,
-    footerText,
-    footerDigits,
-    penText,
-    penInkText,
-    penDigits,
-    fullText
-  ].filter(Boolean).join('\n');
+  const text = [codesText, pickingText, leftText, headerText].filter(Boolean).join('\n');
   const fields = parsePickingNoteText(text);
-  console.log('OCR packing fields:', {
+  // Footer is manual — never autofill pack rows/dimensions from OCR.
+  fields.items = [];
+  fields.dimensions = null;
+  fields.packCount = fields.packCount && fields.packCount > 0 ? fields.packCount : 1;
+  if (!fields.packType) fields.packType = 'pallet';
+
+  console.log('OCR packing header fields:', {
     pickingNumber: fields.pickingNumber,
     customerCode: fields.customerCode,
     customerReference: fields.customerReference,
     soNumber: fields.soNumber,
-    packType: fields.packType,
-    packCount: fields.packCount,
-    items: fields.items,
-    dimensions: fields.dimensions,
+    deliverToAddress: Boolean(fields.deliverToAddress),
     textLen: text.length
   });
   return { text, fields };

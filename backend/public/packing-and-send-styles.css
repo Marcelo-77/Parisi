@@ -107,13 +107,15 @@
   margin-bottom: 8px;
   align-items: end;
 }
-.pwp-item-row input {
+.pwp-item-row input,
+.pwp-item-row select {
   width: 100%;
   min-height: 38px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   padding: 8px 10px;
   box-sizing: border-box;
+  background: #fff;
 }
 .pwp-item-row .btn-icon {
   width: 38px;
@@ -128,7 +130,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: flex-start;
+  justify-content: center;
 }
 .pwp-help {
   margin: 0;
