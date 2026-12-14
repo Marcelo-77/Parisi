@@ -63,7 +63,8 @@ router.get(
     queryValidator('customerCode').optional().trim(),
     queryValidator('soNumber').optional().trim(),
     queryValidator('packType').optional().trim(),
-    queryValidator('trackingNumber').optional().trim()
+    queryValidator('trackingNumber').optional().trim(),
+    queryValidator('uploadDate').optional().trim().isISO8601({ strict: true, strictSeparator: true })
   ],
   handleValidationErrors,
   async (req, res) => {
