@@ -10,9 +10,9 @@
   const readPhotoBtn = document.getElementById('readPhotoBtn');
   const skipOcrBtn = document.getElementById('skipOcrBtn');
   let photoDataUrl = null;
-  let ocrWorkerPromise = null;
   let ocrRunId = 0;
   let ocrBusy = false;
+  let ocrAbort = null;
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -58,32 +58,55 @@
     if (readPhotoBtn) readPhotoBtn.hidden = ocrBusy;
   }
 
+  function numOrEmpty(value) {
+    if (value == null || value === '') return '';
+    const n = Number(value);
+    return Number.isFinite(n) ? String(n) : '';
+  }
+
+  function normalizeOcrItem(item, index, packType) {
+    const raw = item && typeof item === 'object' ? item : {};
+    const lengthCm = raw.lengthCm ?? raw.length_cm ?? raw.length ?? null;
+    const widthCm = raw.widthCm ?? raw.width_cm ?? raw.width ?? null;
+    const heightCm = raw.heightCm ?? raw.height_cm ?? raw.height ?? null;
+    const weightKg = raw.weightKg ?? raw.weight_kg ?? raw.weight ?? null;
+    const label = String(raw.label || `${packType || 'Pallet'} ${index + 1}`).trim();
+    return { label, lengthCm, widthCm, heightCm, weightKg };
+  }
+
   function addItemRow(item = {}) {
+    if (!itemsContainer) return;
+    const normalized = normalizeOcrItem(item, itemsContainer.querySelectorAll('.pwp-item-row').length, selectedPackType());
     const row = document.createElement('div');
     row.className = 'pwp-item-row';
     row.innerHTML = `
       <div>
         <label>Label</label>
-        <input type="text" class="item-label" maxlength="40" value="${escapeHtml(item.label || '')}" placeholder="Pallet 1">
+        <input type="text" class="item-label" maxlength="40" placeholder="Pallet 1">
       </div>
       <div>
         <label>Length</label>
-        <input type="number" class="item-length" step="0.01" min="0" value="${item.lengthCm != null ? escapeHtml(item.lengthCm) : ''}">
+        <input type="number" class="item-length" step="0.01" min="0">
       </div>
       <div>
         <label>Width</label>
-        <input type="number" class="item-width" step="0.01" min="0" value="${item.widthCm != null ? escapeHtml(item.widthCm) : ''}">
+        <input type="number" class="item-width" step="0.01" min="0">
       </div>
       <div>
         <label>Height</label>
-        <input type="number" class="item-height" step="0.01" min="0" value="${item.heightCm != null ? escapeHtml(item.heightCm) : ''}">
+        <input type="number" class="item-height" step="0.01" min="0">
       </div>
       <div>
         <label>Weight kg</label>
-        <input type="number" class="item-weight" step="0.01" min="0" value="${item.weightKg != null ? escapeHtml(item.weightKg) : ''}">
+        <input type="number" class="item-weight" step="0.01" min="0">
       </div>
       <button type="button" class="btn-icon item-remove" title="Remove"><i class="fas fa-trash"></i></button>
     `;
+    row.querySelector('.item-label').value = normalized.label || '';
+    row.querySelector('.item-length').value = numOrEmpty(normalized.lengthCm);
+    row.querySelector('.item-width').value = numOrEmpty(normalized.widthCm);
+    row.querySelector('.item-height').value = numOrEmpty(normalized.heightCm);
+    row.querySelector('.item-weight').value = numOrEmpty(normalized.weightKg);
     row.querySelector('.item-remove')?.addEventListener('click', () => {
       row.remove();
       if (!itemsContainer.querySelector('.pwp-item-row')) addItemRow();
@@ -103,13 +126,21 @@
   }
 
   function readItems() {
-    return Array.from(itemsContainer.querySelectorAll('.pwp-item-row')).map((row, index) => ({
-      label: row.querySelector('.item-label')?.value.trim() || `${selectedPackType()} ${index + 1}`,
-      lengthCm: row.querySelector('.item-length')?.value,
-      widthCm: row.querySelector('.item-width')?.value,
-      heightCm: row.querySelector('.item-height')?.value,
-      weightKg: row.querySelector('.item-weight')?.value
-    }));
+    return Array.from(itemsContainer.querySelectorAll('.pwp-item-row')).map((row, index) => {
+      const toNum = (sel) => {
+        const raw = row.querySelector(sel)?.value;
+        if (raw == null || String(raw).trim() === '') return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : null;
+      };
+      return {
+        label: row.querySelector('.item-label')?.value.trim() || `${selectedPackType()} ${index + 1}`,
+        lengthCm: toNum('.item-length'),
+        widthCm: toNum('.item-width'),
+        heightCm: toNum('.item-height'),
+        weightKg: toNum('.item-weight')
+      };
+    });
   }
 
   function clearForm() {
@@ -160,21 +191,37 @@
     if (parsed.packType) setPackType(parsed.packType);
     if (parsed.packCount) setField('packCount', parsed.packCount);
 
-    if (Array.isArray(parsed.items) && parsed.items.length) {
-      itemsContainer.innerHTML = '';
-      parsed.items.forEach((item) => addItemRow(item));
-      syncPackCount(true);
-    } else if (parsed.dimensions) {
-      itemsContainer.innerHTML = '';
-      addItemRow({
-        label: `${parsed.packType || selectedPackType()} 1`,
-        lengthCm: parsed.dimensions.lengthCm,
-        widthCm: parsed.dimensions.widthCm,
-        heightCm: parsed.dimensions.heightCm,
-        weightKg: parsed.dimensions.weightKg
-      });
-      syncPackCount(true);
+    const packType = parsed.packType || selectedPackType();
+    let rows = Array.isArray(parsed.items)
+      ? parsed.items.map((item, index) => normalizeOcrItem(item, index, packType))
+      : [];
+
+    // Keep only rows that have at least one dimension/weight value.
+    rows = rows.filter((item) =>
+      item.lengthCm != null || item.widthCm != null || item.heightCm != null || item.weightKg != null
+    );
+
+    if (!rows.length && parsed.dimensions) {
+      rows = [normalizeOcrItem({
+        label: `${packType} 1`,
+        lengthCm: parsed.dimensions.lengthCm ?? parsed.dimensions.length_cm,
+        widthCm: parsed.dimensions.widthCm ?? parsed.dimensions.width_cm,
+        heightCm: parsed.dimensions.heightCm ?? parsed.dimensions.height_cm,
+        weightKg: parsed.dimensions.weightKg ?? parsed.dimensions.weight_kg
+      }, 0, packType)];
+      rows = rows.filter((item) =>
+        item.lengthCm != null || item.widthCm != null || item.heightCm != null || item.weightKg != null
+      );
     }
+
+    if (rows.length && itemsContainer) {
+      itemsContainer.innerHTML = '';
+      rows.forEach((item) => addItemRow(item));
+      syncPackCount(true);
+      document.getElementById('itemsContainer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    return rows;
   }
 
   function firstMatch(text, patterns) {
@@ -300,153 +347,102 @@
     if (readPhotoBtn) readPhotoBtn.hidden = !photoDataUrl || ocrBusy;
   }
 
-  async function getOcrWorker() {
-    if (!window.Tesseract || typeof window.Tesseract.createWorker !== 'function') {
-      throw new Error('OCR library failed to load. Refresh the page and try again.');
-    }
-    if (!ocrWorkerPromise) {
-      ocrWorkerPromise = (async () => {
-        const worker = await window.Tesseract.createWorker('eng', 1, {
-          logger: () => {}
-        });
-        await worker.setParameters({
-          tessedit_pageseg_mode: '6'
-        });
-        return worker;
-      })();
-    }
-    return ocrWorkerPromise;
-  }
-
-  function preloadOcrWorker() {
-    getOcrWorker().catch(() => {});
-  }
-
-  function loadImageFromDataUrl(dataUrl) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Invalid image'));
-      img.src = dataUrl;
-    });
-  }
-
   function canvasToDataUrl(canvas, quality) {
     return canvas.toDataURL('image/jpeg', quality);
   }
 
-  function buildStoredPhoto(img) {
-    const maxSide = 1400;
+  async function bitmapToDataUrl(bitmap, maxSide, quality) {
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (typeof bitmap.close === 'function') bitmap.close();
+    return canvasToDataUrl(canvas, quality);
+  }
+
+  // Honor EXIF orientation from phone cameras.
+  async function fileToOrientedDataUrl(file, maxSide, quality) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        return bitmapToDataUrl(bitmap, maxSide, quality);
+      } catch {
+        // Fall through to FileReader path.
+      }
+    }
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read photo'));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    });
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Invalid image'));
+      el.src = dataUrl;
+    });
     const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(img.width * scale));
     canvas.height = Math.max(1, Math.round(img.height * scale));
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvasToDataUrl(canvas, 0.8);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvasToDataUrl(canvas, quality);
   }
 
-  // Crop a region (fractions of the image) and shrink it for fast OCR.
-  function buildRegionOcrImage(img, region) {
-    const sx = Math.floor(img.width * region.x);
-    const sy = Math.floor(img.height * region.y);
-    const sw = Math.max(1, Math.floor(img.width * region.w));
-    const sh = Math.max(1, Math.floor(img.height * region.h));
-    const maxSide = 720;
-    const scale = Math.min(1, maxSide / Math.max(sw, sh));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(sw * scale));
-    canvas.height = Math.max(1, Math.round(sh * scale));
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  function summarizeFilled(parsed, appliedRows) {
+    const dimSummary = (appliedRows || []).map((item) => {
+      const parts = [item.lengthCm, item.widthCm, item.heightCm].filter((v) => v != null);
+      const dims = parts.length ? parts.join(' x ') : '';
+      const weight = item.weightKg != null ? `${item.weightKg} kg` : '';
+      return [item.label, dims, weight].filter(Boolean).join(' ');
+    }).filter(Boolean);
 
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const data = imageData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      const gray = (data[i] * 0.299) + (data[i + 1] * 0.587) + (data[i + 2] * 0.114);
-      const boosted = gray < 140 ? Math.max(0, gray - 20) : Math.min(255, gray + 20);
-      data[i] = boosted;
-      data[i + 1] = boosted;
-      data[i + 2] = boosted;
-    }
-    ctx.putImageData(imageData, 0, 0);
-    return canvasToDataUrl(canvas, 0.65);
-  }
-
-  function withTimeout(promise, ms, label) {
-    let timer;
-    return Promise.race([
-      promise.finally(() => clearTimeout(timer)),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error(label || 'timeout')), ms);
-      })
-    ]);
-  }
-
-  function summarizeFilled(parsed) {
     return [
       parsed.pickingNumber && 'Picking No.',
       parsed.customerCode && 'Customer Code',
       parsed.customerReference && 'Customer Reference',
       parsed.soNumber && 'SO Number',
       parsed.deliverToAddress && 'Address',
-      (parsed.items?.length || parsed.dimensions) && 'Dimensions/Weight'
+      dimSummary.length ? `Dims: ${dimSummary.join(' | ')}` : ''
     ].filter(Boolean);
-  }
-
-  async function recognizeRegion(worker, img, region, runId) {
-    if (runId !== ocrRunId) return '';
-    const ocrImage = buildRegionOcrImage(img, region);
-    const result = await withTimeout(worker.recognize(ocrImage), 7000, 'region-timeout');
-    return result?.data?.text || '';
   }
 
   async function extractFromPhoto(dataUrl) {
     const runId = ++ocrRunId;
+    if (ocrAbort) ocrAbort.abort();
+    ocrAbort = new AbortController();
     setOcrBusy(true);
     const started = Date.now();
     try {
-      setOcrStatus('Photo ready. Reading key areas…');
-      const img = await loadImageFromDataUrl(dataUrl);
-      const worker = await withTimeout(getOcrWorker(), 12000, 'ocr-init-timeout');
+      setOcrStatus('Reading picking note…');
+      const res = await fetch(`${API}/ocr`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ imageDataUrl: dataUrl }),
+        signal: ocrAbort.signal
+      });
+      const data = await res.json().catch(() => ({}));
       if (runId !== ocrRunId) return;
+      if (!res.ok || !data.success) throw new Error(data.error || 'OCR failed');
 
-      // Read only 3 small areas instead of the whole page (much faster).
-      const regions = [
-        { name: 'header', x: 0.42, y: 0.02, w: 0.56, h: 0.30 },
-        { name: 'address', x: 0.02, y: 0.06, w: 0.48, h: 0.30 },
-        { name: 'footer', x: 0.02, y: 0.62, w: 0.96, h: 0.34 }
-      ];
-
-      let combinedText = '';
-      for (const region of regions) {
-        if (runId !== ocrRunId) return;
-        setOcrStatus(`Reading ${region.name}…`);
-        try {
-          const text = await recognizeRegion(worker, img, region, runId);
-          combinedText += `\n${text}`;
-          const partial = parsePickingNoteText(combinedText);
-          applyParsedNote(partial);
-        } catch {
-          // Continue with next region if one times out.
-        }
-      }
-
-      if (runId !== ocrRunId) return;
-      const parsed = parsePickingNoteText(combinedText);
-      applyParsedNote(parsed);
-      const filled = summarizeFilled(parsed);
+      const parsed = data.fields && typeof data.fields === 'object'
+        ? data.fields
+        : parsePickingNoteText(data.text || '');
+      const appliedRows = applyParsedNote(parsed) || [];
+      const filled = summarizeFilled(parsed, appliedRows);
       const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
       if (!filled.length) {
         setOcrStatus(`Could not read fields in ${seconds}s. Fill them manually, then Save.`);
       } else {
-        setOcrStatus(`Filled in ${seconds}s: ${filled.join(', ')}. Check and Save.`);
+        setOcrStatus(`Filled in ${seconds}s: ${filled.join(', ')}. Check Dimensions & Weight, then Save.`);
       }
     } catch (error) {
-      if (runId !== ocrRunId) return;
-      setOcrStatus(error.message === 'ocr-init-timeout'
-        ? 'Reader is slow on this device. Fill the fields manually, then Save.'
-        : (error.message || 'Could not read photo. Fill the fields manually.'));
+      if (runId !== ocrRunId || error.name === 'AbortError') return;
+      setOcrStatus(error.message || 'Could not read photo. Fill the fields manually.');
     } finally {
       if (runId === ocrRunId) setOcrBusy(false);
     }
@@ -454,6 +450,7 @@
 
   function skipReading() {
     ocrRunId += 1;
+    if (ocrAbort) ocrAbort.abort();
     setOcrBusy(false);
     setOcrStatus('Reading skipped. Fill the fields manually and Save.');
   }
@@ -514,25 +511,12 @@
     }
   }
 
-  function readFileAsDataUrl(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Could not read photo'));
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(file);
-    });
-  }
-
   async function handlePhotoFile(file, inputEl) {
     if (!file) return;
     try {
-      setOcrStatus('Photo loaded. You can fill fields now while reading runs…');
-      const originalDataUrl = await readFileAsDataUrl(file);
-      const img = await loadImageFromDataUrl(originalDataUrl);
-      const storedPhoto = buildStoredPhoto(img);
+      const storedPhoto = await fileToOrientedDataUrl(file, 1400, 0.82);
       setPhoto(storedPhoto);
-      // Do not block the form: reading continues in background.
-      extractFromPhoto(storedPhoto);
+      setOcrStatus('Photo ready. Tap Read fields to fill Picking No / Customer / SO.');
     } catch (error) {
       setOcrStatus(error.message || 'Could not load photo');
       window.alert(error.message || 'Could not load photo');
@@ -556,6 +540,7 @@
 
   document.getElementById('clearPhotoBtn')?.addEventListener('click', () => {
     ocrRunId += 1;
+    if (ocrAbort) ocrAbort.abort();
     setOcrBusy(false);
     setPhoto(null);
     setOcrStatus('');
@@ -592,7 +577,4 @@
   } else {
     clearForm();
   }
-
-  // Warm OCR in the background so the first photo is much faster.
-  preloadOcrWorker();
 })();

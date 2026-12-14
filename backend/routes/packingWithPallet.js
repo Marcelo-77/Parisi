@@ -1,6 +1,7 @@
 const express = require('express');
 const { body, param, query: queryValidator, validationResult } = require('express-validator');
 const packingWithPalletService = require('../services/packingWithPalletService');
+const pickingNoteOcrService = require('../services/pickingNoteOcrService');
 const { getSessionUserKey } = require('../middleware/auth');
 
 const router = express.Router();
@@ -12,6 +13,22 @@ const handleValidationErrors = (req, res, next) => {
   }
   next();
 };
+
+// Fast path: client sends a tiny header crop; server OCR returns text.
+router.post(
+  '/ocr',
+  [body('imageDataUrl').isString().notEmpty()],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const result = await pickingNoteOcrService.recognize(req.body.imageDataUrl);
+      res.json({ success: true, text: result.text, fields: result.fields });
+    } catch (error) {
+      console.error('Error running packing OCR:', error);
+      res.status(400).json({ success: false, error: error.message || 'OCR failed' });
+    }
+  }
+);
 
 router.get(
   '/',
