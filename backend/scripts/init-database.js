@@ -524,6 +524,20 @@ async function initDatabase() {
     console.log('✅ Tabela user_sessions criada/verificada');
 
     await query(`
+      CREATE TABLE IF NOT EXISTS user_app_visits (
+        id BIGSERIAL PRIMARY KEY,
+        user_key VARCHAR(100) NOT NULL,
+        app VARCHAR(100) NOT NULL,
+        visited_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_user_app_visits_user_visited
+      ON user_app_visits (user_key, visited_at DESC)
+    `);
+    console.log('✅ Tabela user_app_visits criada/verificada');
+
+    await query(`
       CREATE TABLE IF NOT EXISTS system_documentation (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         title VARCHAR(200) NOT NULL,

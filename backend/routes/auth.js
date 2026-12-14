@@ -20,6 +20,7 @@ const userSessionService = require('../services/userSessionService');
 const loginProtectionService = require('../services/loginProtectionService');
 const mailService = require('../services/mailService');
 const userUiPreferencesService = require('../services/userUiPreferencesService');
+const userAppVisitService = require('../services/userAppVisitService');
 
 const router = express.Router();
 
@@ -183,6 +184,21 @@ router.put('/screen-display', async (req, res) => {
       error: 'Error saving screen display',
       message: error.message
     });
+  }
+});
+
+// Recently opened applications for the logged user (Recent Activity panel).
+router.get('/recent-apps', async (req, res) => {
+  if (!isAuthenticated(req)) {
+    return res.status(401).json({ success: false, error: 'Unauthorized', message: 'Login required' });
+  }
+  try {
+    const userKey = getSessionUserKey(req);
+    const apps = await userAppVisitService.listRecent(userKey, 12);
+    return res.json({ success: true, data: apps });
+  } catch (error) {
+    console.error('Recent apps error:', error);
+    return res.status(500).json({ success: false, error: 'Error loading recent apps', message: error.message });
   }
 });
 

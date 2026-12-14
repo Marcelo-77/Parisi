@@ -398,6 +398,35 @@ button.whd-metric:focus-visible {
   text-align: center;
 }
 
+.whd-recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.whd-recent-list a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f6fb;
+  color: #1f2547;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.whd-recent-list a:hover {
+  background: #e6eafb;
+}
+
+.whd-recent-list i {
+  color: #667eea;
+  font-size: 0.8rem;
+}
+
 .whd-activity-empty {
   flex: 1 1 auto;
   min-height: 0;
