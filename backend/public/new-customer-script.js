@@ -119,12 +119,28 @@
     setEditMode(false);
   });
 
+  document.getElementById('cancelCustomerBtn')?.addEventListener('click', () => {
+    clearForm(false);
+    setEditMode(false);
+    if (editIdOnLoad) {
+      loadForEdit(editIdOnLoad).catch((error) => {
+        showDialog('Error', error.message || 'Could not restore customer.');
+      });
+      return;
+    }
+    window.history.replaceState({}, '', 'new-customer.html');
+  });
+
+  document.getElementById('closeCustomerBtn')?.addEventListener('click', () => {
+    window.location.href = 'warehouse-home.html';
+  });
+
   form?.addEventListener('submit', saveCustomer);
 
   const params = new URLSearchParams(window.location.search);
-  const editId = params.get('edit');
-  if (editId) {
-    loadForEdit(editId).catch((error) => {
+  const editIdOnLoad = params.get('edit');
+  if (editIdOnLoad) {
+    loadForEdit(editIdOnLoad).catch((error) => {
       setEditMode(false);
       showDialog('Error', error.message || 'Could not load customer.');
     });
