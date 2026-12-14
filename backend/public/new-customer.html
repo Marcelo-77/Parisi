@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="screen-display-boot.js?v=20261214menu1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Double-Y Warehouse System - New Customer</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="warehouse-styles.css">
+  <link rel="stylesheet" href="pesquisa-styles.css">
+  <link rel="stylesheet" href="customer-styles.css?v=20261214cust1">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="customer-page">
+  <script src="auth-check.js"></script>
+  <script src="header-menu.js"></script>
+  <script src="menu-access.js?v=20261214menu1"></script>
+  <script src="dev-environment-badge.js"></script>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-stats-row" style="display:none"></div>
+      <div class="header-content">
+        <h1><i class="fas fa-warehouse"></i> Double-Y Warehouse System</h1>
+        <p class="header-search-users-label" id="customerPageTitle">New Customer</p>
+        <div class="header-actions" id="standardHeaderMenuMount"></div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="bp-page-wide">
+        <section class="filters-container" id="customerFormCard">
+          <div class="filters-header">
+            <div>
+              <h2 id="customerFormSectionTitle"><i class="fas fa-user-plus"></i> New Customer</h2>
+              <p id="customerFormSubtitle">Register Cust Code, name, region, phone and category.</p>
+            </div>
+            <span id="formModeBadge" class="bp-mode-badge" hidden>Edit mode</span>
+          </div>
+
+          <div class="filters-content show">
+            <form id="customerForm" class="bp-form" autocomplete="off">
+              <input type="hidden" id="customerId" name="customerId">
+
+              <section class="bp-form-section">
+                <h3><i class="fas fa-user"></i> Customer Details</h3>
+                <div class="customer-details-grid">
+                  <div class="form-group">
+                    <label for="custCdCode"><i class="fas fa-barcode"></i> Cust Code *</label>
+                    <input type="text" id="custCdCode" name="custCdCode" maxlength="20" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="custNmCustomer"><i class="fas fa-building"></i> Customer Name *</label>
+                    <input type="text" id="custNmCustomer" name="custNmCustomer" maxlength="100" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="custDsRegion"><i class="fas fa-map"></i> Region</label>
+                    <input type="text" id="custDsRegion" name="custDsRegion" maxlength="20" placeholder="NSW, VIC, QLD...">
+                  </div>
+                  <div class="form-group">
+                    <label for="custDsPhone"><i class="fas fa-phone"></i> Phone</label>
+                    <input type="text" id="custDsPhone" name="custDsPhone" maxlength="30">
+                  </div>
+                  <div class="form-group">
+                    <label for="custDsCategory"><i class="fas fa-tags"></i> Category</label>
+                    <input type="text" id="custDsCategory" name="custDsCategory" maxlength="20">
+                  </div>
+                  <div class="form-group">
+                    <label for="custDsAddress"><i class="fas fa-road"></i> Address</label>
+                    <input type="text" id="custDsAddress" name="custDsAddress" maxlength="100" placeholder="Optional">
+                  </div>
+                </div>
+              </section>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveCustomerBtn">
+                  <i class="fas fa-save"></i> Save Customer
+                </button>
+                <a href="search-customer.html" class="btn btn-secondary">
+                  <i class="fas fa-search"></i> Search Customers
+                </a>
+                <button type="button" class="btn btn-secondary" id="clearCustomerBtn">
+                  <i class="fas fa-eraser"></i> Clear
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="customerSaveDialog" class="customer-dialog">
+    <div class="customer-dialog-body">
+      <h3 id="customerSaveDialogTitle">Saved</h3>
+      <p id="customerSaveDialogMessage">Customer saved successfully.</p>
+    </div>
+    <div class="customer-dialog-actions">
+      <button type="button" class="btn btn-primary" id="customerSaveDialogClose">OK</button>
+    </div>
+  </dialog>
+
+  <script src="new-customer-script.js?v=20261214cust1"></script>
+</body>
+</html>
