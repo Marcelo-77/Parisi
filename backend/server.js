@@ -51,9 +51,9 @@ app.use(helmet({
       // Local html5-qrcode first; allow jsDelivr for barcode scanner / model-viewer
       'script-src': ["'self'", 'https://cdn.jsdelivr.net', "'unsafe-inline'"],
       'script-src-elem': ["'self'", 'https://cdn.jsdelivr.net', "'unsafe-inline'"],
-      'worker-src': ["'self'", 'blob:'],
+      'worker-src': ["'self'", 'blob:', 'https://cdn.jsdelivr.net'],
       'media-src': ["'self'", 'blob:', 'mediastream:'],
-      'connect-src': ["'self'", 'blob:', 'data:', 'https://cdn.jsdelivr.net']
+      'connect-src': ["'self'", 'blob:', 'data:', 'https://cdn.jsdelivr.net', 'https://tessdata.projectnaptha.com']
     }
   }
 }));
