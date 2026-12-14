@@ -214,11 +214,21 @@
       );
     }
 
+    const help = document.getElementById('itemsHelp');
     if (rows.length && itemsContainer) {
       itemsContainer.innerHTML = '';
       rows.forEach((item) => addItemRow(item));
       syncPackCount(true);
+      if (help) {
+        help.textContent = rows.map((item) => {
+          const dims = [item.lengthCm, item.widthCm, item.heightCm].filter((v) => v != null).join(' x ');
+          const weight = item.weightKg != null ? ` — ${item.weightKg} kg` : '';
+          return `${item.label}: ${dims || 'dims?'}${weight}`;
+        }).join(' · ');
+      }
       document.getElementById('itemsContainer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (help) {
+      help.textContent = 'No dimensions found on the photo. Type Length / Width / Height / Weight below, then Save.';
     }
 
     return rows;
