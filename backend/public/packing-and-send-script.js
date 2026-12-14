@@ -14,6 +14,38 @@
   let ocrBusy = false;
   let ocrAbort = null;
 
+  function selectedPhotoKind() {
+    return document.querySelector('input[name="photoKind"]:checked')?.value || 'picking_note';
+  }
+
+  function setPhotoKind(value) {
+    const kind = value === 'product' ? 'product' : 'picking_note';
+    const radio = document.querySelector(`input[name="photoKind"][value="${kind}"]`);
+    if (radio) radio.checked = true;
+    refreshPhotoKindUi();
+  }
+
+  function shouldStorePhoto() {
+    return selectedPhotoKind() === 'product' && Boolean(photoDataUrl);
+  }
+
+  function refreshPhotoKindUi() {
+    const kind = selectedPhotoKind();
+    const isNote = kind === 'picking_note';
+    if (readPhotoBtn) {
+      readPhotoBtn.hidden = !isNote || !photoDataUrl || ocrBusy;
+    }
+    if (skipOcrBtn && !ocrBusy) skipOcrBtn.hidden = true;
+    if (!photoDataUrl) return;
+    if (isNote) {
+      if (!ocrBusy && ocrStatus && !ocrStatus.textContent) {
+        setOcrStatus('Picking note photo ready. Tap Read fields. This note photo will not be stored.');
+      }
+    } else {
+      setOcrStatus('Product photo ready. Fill the header manually. This photo will be saved with the packing record.');
+    }
+  }
+
   function escapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -35,14 +67,35 @@
     if (ocrStatus) ocrStatus.textContent = message || '';
   }
 
-  function selectedPackType() {
-    return document.querySelector('input[name="packType"]:checked')?.value || 'pallet';
+  function normalizeUnitType(value) {
+    const type = String(value || '').trim().toLowerCase();
+    if (type === 'skid' || type === 'box' || type === 'pallet') return type;
+    return 'pallet';
   }
 
-  function setPackType(value) {
-    const type = String(value || 'pallet').toLowerCase();
-    const radio = document.querySelector(`input[name="packType"][value="${type}"]`);
-    if (radio) radio.checked = true;
+  function typeFromLabel(label, fallback) {
+    const text = String(label || '');
+    if (/\bskid\b/i.test(text)) return 'skid';
+    if (/\bbox\b/i.test(text)) return 'box';
+    if (/\bpallet\b/i.test(text)) return 'pallet';
+    return normalizeUnitType(fallback);
+  }
+
+  function unitLabel(type, index) {
+    const t = normalizeUnitType(type);
+    const name = t.charAt(0).toUpperCase() + t.slice(1);
+    return `${name} ${index + 1}`;
+  }
+
+  function selectedPackType() {
+    const first = itemsContainer?.querySelector('.item-type')?.value;
+    return normalizeUnitType(first || 'pallet');
+  }
+
+  function desiredRowCount() {
+    const n = Number(document.getElementById('packCount')?.value);
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(40, Math.round(n));
   }
 
   function setPhoto(dataUrl) {
@@ -54,8 +107,9 @@
       if (skipOcrBtn) skipOcrBtn.hidden = true;
       return;
     }
-    photoPreview.innerHTML = `<img src="${photoDataUrl}" alt="Picking note photo">`;
-    if (readPhotoBtn) readPhotoBtn.hidden = ocrBusy;
+    const alt = selectedPhotoKind() === 'product' ? 'Product photo' : 'Picking note photo';
+    photoPreview.innerHTML = `<img src="${photoDataUrl}" alt="${alt}">`;
+    refreshPhotoKindUi();
   }
 
   function numOrEmpty(value) {
@@ -64,25 +118,20 @@
     return Number.isFinite(n) ? String(n) : '';
   }
 
-  function normalizeOcrItem(item, index, packType) {
-    const raw = item && typeof item === 'object' ? item : {};
-    const lengthCm = raw.lengthCm ?? raw.length_cm ?? raw.length ?? null;
-    const widthCm = raw.widthCm ?? raw.width_cm ?? raw.width ?? null;
-    const heightCm = raw.heightCm ?? raw.height_cm ?? raw.height ?? null;
-    const weightKg = raw.weightKg ?? raw.weight_kg ?? raw.weight ?? null;
-    const label = String(raw.label || `${packType || 'Pallet'} ${index + 1}`).trim();
-    return { label, lengthCm, widthCm, heightCm, weightKg };
-  }
-
-  function addItemRow(item = {}) {
+  function addItemRow(item = {}, index) {
     if (!itemsContainer) return;
-    const normalized = normalizeOcrItem(item, itemsContainer.querySelectorAll('.pwp-item-row').length, selectedPackType());
+    const rowIndex = index != null ? index : itemsContainer.querySelectorAll('.pwp-item-row').length;
+    const unitType = normalizeUnitType(item.unitType || typeFromLabel(item.label, 'pallet'));
     const row = document.createElement('div');
     row.className = 'pwp-item-row';
     row.innerHTML = `
       <div>
-        <label>Label</label>
-        <input type="text" class="item-label" maxlength="40" placeholder="Pallet 1">
+        <label>Type</label>
+        <select class="item-type" aria-label="Unit type">
+          <option value="pallet">Pallet</option>
+          <option value="skid">Skid</option>
+          <option value="box">Box</option>
+        </select>
       </div>
       <div>
         <label>Length</label>
@@ -102,27 +151,19 @@
       </div>
       <button type="button" class="btn-icon item-remove" title="Remove"><i class="fas fa-trash"></i></button>
     `;
-    row.querySelector('.item-label').value = normalized.label || '';
-    row.querySelector('.item-length').value = numOrEmpty(normalized.lengthCm);
-    row.querySelector('.item-width').value = numOrEmpty(normalized.widthCm);
-    row.querySelector('.item-height').value = numOrEmpty(normalized.heightCm);
-    row.querySelector('.item-weight').value = numOrEmpty(normalized.weightKg);
+    row.querySelector('.item-type').value = unitType;
+    row.querySelector('.item-length').value = numOrEmpty(item.lengthCm);
+    row.querySelector('.item-width').value = numOrEmpty(item.widthCm);
+    row.querySelector('.item-height').value = numOrEmpty(item.heightCm);
+    row.querySelector('.item-weight').value = numOrEmpty(item.weightKg);
     row.querySelector('.item-remove')?.addEventListener('click', () => {
       row.remove();
-      if (!itemsContainer.querySelector('.pwp-item-row')) addItemRow();
-      syncPackCount();
+      const countEl = document.getElementById('packCount');
+      const remaining = itemsContainer.querySelectorAll('.pwp-item-row').length;
+      if (countEl) countEl.value = String(Math.max(1, remaining));
+      if (!remaining) syncRowsFromQty();
     });
     itemsContainer.appendChild(row);
-    syncPackCount();
-  }
-
-  function syncPackCount(force) {
-    const countEl = document.getElementById('packCount');
-    if (!countEl) return;
-    const rows = itemsContainer.querySelectorAll('.pwp-item-row').length;
-    if (force || !countEl.value || Number(countEl.value) < 1) {
-      countEl.value = String(Math.max(1, rows));
-    }
   }
 
   function readItems() {
@@ -133,8 +174,10 @@
         const n = Number(raw);
         return Number.isFinite(n) ? n : null;
       };
+      const unitType = normalizeUnitType(row.querySelector('.item-type')?.value);
       return {
-        label: row.querySelector('.item-label')?.value.trim() || `${selectedPackType()} ${index + 1}`,
+        label: unitLabel(unitType, index),
+        unitType,
         lengthCm: toNum('.item-length'),
         widthCm: toNum('.item-width'),
         heightCm: toNum('.item-height'),
@@ -143,17 +186,27 @@
     });
   }
 
+  function syncRowsFromQty() {
+    const count = desiredRowCount();
+    const countEl = document.getElementById('packCount');
+    if (countEl) countEl.value = String(count);
+    const existing = readItems();
+    itemsContainer.innerHTML = '';
+    for (let i = 0; i < count; i += 1) {
+      addItemRow(existing[i] || { unitType: existing[i - 1]?.unitType || 'pallet' }, i);
+    }
+  }
+
   function clearForm() {
     packingIdInput.value = '';
     ['pickingNumber', 'customerCode', 'customerReference', 'soNumber', 'deliverToAddress',
       'trackingNumber', 'notes'].forEach((id) => setField(id, ''));
     setField('packCount', '1');
     setField('transport', '');
-    setPackType('pallet');
+    setPhotoKind('picking_note');
     setPhoto(null);
     setOcrStatus('');
-    itemsContainer.innerHTML = '';
-    addItemRow({ label: 'Pallet 1' });
+    syncRowsFromQty();
     document.getElementById('pwpPageTitle').textContent = 'Packing and Send';
   }
 
@@ -164,20 +217,31 @@
     setField('customerReference', data.customerReference);
     setField('soNumber', data.soNumber);
     setField('deliverToAddress', data.deliverToAddress);
-    setField('packCount', data.packCount || 1);
     setField('trackingNumber', data.trackingNumber);
     setField('transport', data.transport || '');
     setField('notes', data.notes);
-    setPackType(data.packType || 'pallet');
     if (data.photoUrl) {
+      setPhotoKind('product');
       photoDataUrl = null;
-      photoPreview.innerHTML = `<img src="${escapeHtml(data.photoUrl)}" alt="Picking note photo">`;
+      photoPreview.innerHTML = `<img src="${escapeHtml(data.photoUrl)}" alt="Product photo">`;
+      if (readPhotoBtn) readPhotoBtn.hidden = true;
+      setOcrStatus('Saved product photo on file. Header can be edited; take a new Product photo to replace it.');
     } else {
+      setPhotoKind('picking_note');
       setPhoto(null);
     }
+    const items = Array.isArray(data.items) && data.items.length
+      ? data.items.map((item) => ({
+        ...item,
+        unitType: typeFromLabel(item.label, data.packType || 'pallet')
+      }))
+      : [{ unitType: normalizeUnitType(data.packType) }];
+    setField('packCount', Math.max(1, items.length, Number(data.packCount) || 1));
     itemsContainer.innerHTML = '';
-    const items = Array.isArray(data.items) && data.items.length ? data.items : [{}];
-    items.forEach((item) => addItemRow(item));
+    const count = desiredRowCount();
+    for (let i = 0; i < count; i += 1) {
+      addItemRow(items[i] || { unitType: items[0]?.unitType || 'pallet' }, i);
+    }
     document.getElementById('pwpPageTitle').textContent = 'Edit Packing and Send';
   }
 
@@ -188,50 +252,7 @@
     if (parsed.customerReference) setField('customerReference', parsed.customerReference);
     if (parsed.soNumber) setField('soNumber', parsed.soNumber);
     if (parsed.deliverToAddress) setField('deliverToAddress', parsed.deliverToAddress);
-    if (parsed.packType) setPackType(parsed.packType);
-    if (parsed.packCount) setField('packCount', parsed.packCount);
-
-    const packType = parsed.packType || selectedPackType();
-    let rows = Array.isArray(parsed.items)
-      ? parsed.items.map((item, index) => normalizeOcrItem(item, index, packType))
-      : [];
-
-    // Keep only rows that have at least one dimension/weight value.
-    rows = rows.filter((item) =>
-      item.lengthCm != null || item.widthCm != null || item.heightCm != null || item.weightKg != null
-    );
-
-    if (!rows.length && parsed.dimensions) {
-      rows = [normalizeOcrItem({
-        label: `${packType} 1`,
-        lengthCm: parsed.dimensions.lengthCm ?? parsed.dimensions.length_cm,
-        widthCm: parsed.dimensions.widthCm ?? parsed.dimensions.width_cm,
-        heightCm: parsed.dimensions.heightCm ?? parsed.dimensions.height_cm,
-        weightKg: parsed.dimensions.weightKg ?? parsed.dimensions.weight_kg
-      }, 0, packType)];
-      rows = rows.filter((item) =>
-        item.lengthCm != null || item.widthCm != null || item.heightCm != null || item.weightKg != null
-      );
-    }
-
-    const help = document.getElementById('itemsHelp');
-    if (rows.length && itemsContainer) {
-      itemsContainer.innerHTML = '';
-      rows.forEach((item) => addItemRow(item));
-      syncPackCount(true);
-      if (help) {
-        help.textContent = rows.map((item) => {
-          const dims = [item.lengthCm, item.widthCm, item.heightCm].filter((v) => v != null).join(' x ');
-          const weight = item.weightKg != null ? ` — ${item.weightKg} kg` : '';
-          return `${item.label}: ${dims || 'dims?'}${weight}`;
-        }).join(' · ');
-      }
-      document.getElementById('itemsContainer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else if (help) {
-      help.textContent = 'No dimensions found on the photo. Type Length / Width / Height / Weight below, then Save.';
-    }
-
-    return rows;
+    // Qty / type / dimensions stay manual.
   }
 
   function firstMatch(text, patterns) {
@@ -354,7 +375,9 @@
   function setOcrBusy(isBusy) {
     ocrBusy = Boolean(isBusy);
     if (skipOcrBtn) skipOcrBtn.hidden = !ocrBusy;
-    if (readPhotoBtn) readPhotoBtn.hidden = !photoDataUrl || ocrBusy;
+    if (readPhotoBtn) {
+      readPhotoBtn.hidden = selectedPhotoKind() !== 'picking_note' || !photoDataUrl || ocrBusy;
+    }
   }
 
   function canvasToDataUrl(canvas, quality) {
@@ -402,21 +425,13 @@
     return canvasToDataUrl(canvas, quality);
   }
 
-  function summarizeFilled(parsed, appliedRows) {
-    const dimSummary = (appliedRows || []).map((item) => {
-      const parts = [item.lengthCm, item.widthCm, item.heightCm].filter((v) => v != null);
-      const dims = parts.length ? parts.join(' x ') : '';
-      const weight = item.weightKg != null ? `${item.weightKg} kg` : '';
-      return [item.label, dims, weight].filter(Boolean).join(' ');
-    }).filter(Boolean);
-
+  function summarizeFilled(parsed) {
     return [
       parsed.pickingNumber && 'Picking No.',
       parsed.customerCode && 'Customer Code',
       parsed.customerReference && 'Customer Reference',
       parsed.soNumber && 'SO Number',
-      parsed.deliverToAddress && 'Address',
-      dimSummary.length ? `Dims: ${dimSummary.join(' | ')}` : ''
+      parsed.deliverToAddress && 'Address'
     ].filter(Boolean);
   }
 
@@ -442,14 +457,19 @@
       const parsed = data.fields && typeof data.fields === 'object'
         ? data.fields
         : parsePickingNoteText(data.text || '');
-      const appliedRows = applyParsedNote(parsed) || [];
-      const filled = summarizeFilled(parsed, appliedRows);
+      applyParsedNote(parsed);
+      const filled = summarizeFilled(parsed);
       const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
       if (!filled.length) {
-        setOcrStatus(`Could not read fields in ${seconds}s. Fill them manually, then Save.`);
+        setOcrStatus(`Could not read header in ${seconds}s. Fill fields manually, then Save.`);
       } else {
-        setOcrStatus(`Filled in ${seconds}s: ${filled.join(', ')}. Check Dimensions & Weight, then Save.`);
+        setOcrStatus(`Header filled in ${seconds}s: ${filled.join(', ')}. Enter dimensions manually, then Save.`);
       }
+      window.alert(
+        'Picking note photo will not be stored.\n\n'
+        + 'Only the header fields read from the note are kept. '
+        + 'Enter dimensions manually and Save.'
+      );
     } catch (error) {
       if (runId !== ocrRunId || error.name === 'AbortError') return;
       setOcrStatus(error.message || 'Could not read photo. Fill the fields manually.');
@@ -466,6 +486,7 @@
   }
 
   function readPayload() {
+    const items = readItems();
     return {
       pickingNumber: fieldValue('pickingNumber'),
       customerCode: fieldValue('customerCode'),
@@ -473,12 +494,13 @@
       soNumber: fieldValue('soNumber'),
       deliverToAddress: fieldValue('deliverToAddress'),
       packType: selectedPackType(),
-      packCount: fieldValue('packCount') || '1',
+      packCount: String(items.length || desiredRowCount()),
       trackingNumber: fieldValue('trackingNumber'),
       transport: fieldValue('transport'),
       notes: fieldValue('notes'),
-      photoDataUrl,
-      items: readItems()
+      // Picking-note photos are for OCR only and are not stored.
+      photoDataUrl: shouldStorePhoto() ? photoDataUrl : null,
+      items
     };
   }
 
@@ -496,8 +518,12 @@
       window.alert('Picking number is required.');
       return;
     }
-    if (!payload.packType) {
-      window.alert('Select Box, Pallet or Skid.');
+    if (!payload.items.length) {
+      window.alert('Set Qty and fill at least one dimension row.');
+      return;
+    }
+    if (payload.items.some((item) => !item.unitType)) {
+      window.alert('Select Pallet, Skid or Box on each row.');
       return;
     }
 
@@ -526,7 +552,11 @@
     try {
       const storedPhoto = await fileToOrientedDataUrl(file, 1400, 0.82);
       setPhoto(storedPhoto);
-      setOcrStatus('Photo ready. Tap Read fields to fill Picking No / Customer / SO.');
+      if (selectedPhotoKind() === 'product') {
+        setOcrStatus('Product photo ready. Fill the header manually. This photo will be saved.');
+      } else {
+        setOcrStatus('Picking note photo ready. Tap Read fields. This note photo will not be stored.');
+      }
     } catch (error) {
       setOcrStatus(error.message || 'Could not load photo');
       window.alert(error.message || 'Could not load photo');
@@ -555,27 +585,20 @@
     setPhoto(null);
     setOcrStatus('');
   });
-  document.getElementById('addItemBtn')?.addEventListener('click', () => {
-    const n = itemsContainer.querySelectorAll('.pwp-item-row').length + 1;
-    addItemRow({ label: `${selectedPackType()} ${n}` });
+  document.getElementById('packCount')?.addEventListener('change', syncRowsFromQty);
+  document.getElementById('packCount')?.addEventListener('input', () => {
+    // Debounce-free: rebuild when value is a valid integer >= 1
+    const n = Number(document.getElementById('packCount')?.value);
+    if (Number.isFinite(n) && n >= 1) syncRowsFromQty();
+  });
+  document.querySelectorAll('input[name="photoKind"]').forEach((radio) => {
+    radio.addEventListener('change', refreshPhotoKindUi);
   });
   document.getElementById('cancelBtn')?.addEventListener('click', clearForm);
   document.getElementById('closeBtn')?.addEventListener('click', () => {
     window.location.href = 'warehouse-home.html';
   });
   form?.addEventListener('submit', save);
-
-  document.querySelectorAll('input[name="packType"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
-      const type = selectedPackType();
-      itemsContainer.querySelectorAll('.pwp-item-row').forEach((row, index) => {
-        const label = row.querySelector('.item-label');
-        if (label && (!label.value || /^(pallet|skid|box)\s*\d+$/i.test(label.value))) {
-          label.value = `${type} ${index + 1}`;
-        }
-      });
-    });
-  });
 
   const params = new URLSearchParams(window.location.search);
   const editId = params.get('edit');
