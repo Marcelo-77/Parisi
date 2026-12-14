@@ -267,7 +267,8 @@
             <div class="whd-panel-head">
               <h3><i class="fas fa-clock" aria-hidden="true"></i>${escapeHtml(tr('Recent Activity'))}</h3>
             </div>
-            <div class="whd-activity-empty">
+            <ul class="whd-recent-list" id="whdRecentList" hidden></ul>
+            <div class="whd-activity-empty" id="whdRecentEmpty">
               <i class="fas fa-file-lines" aria-hidden="true"></i>
               <p>${escapeHtml(tr('No recent activity to display.'))}</p>
             </div>
@@ -290,9 +291,50 @@
     lastVisible = true;
     renderShell(root);
     loadStats();
+    loadRecentActivity();
     if (window.DoubleYHeaderStats?.bindClickTargets) {
       window.DoubleYHeaderStats.bindClickTargets();
     }
+  }
+
+  // Lists apps the user opened recently, only those still visible in the header menu.
+  async function loadRecentActivity() {
+    const list = document.getElementById('whdRecentList');
+    const empty = document.getElementById('whdRecentEmpty');
+    if (!list || !empty) return;
+
+    let apps = [];
+    try {
+      const res = await fetch('/api/auth/recent-apps', { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      apps = res.ok && data.success && Array.isArray(data.data) ? data.data : [];
+    } catch {
+      apps = [];
+    }
+
+    const visible = new Map();
+    document.querySelectorAll('.header-actions a.dropdown-item[data-app]').forEach((a) => {
+      const app = a.getAttribute('data-app');
+      if (!app || a.style.display === 'none' || visible.has(app)) return;
+      visible.set(app, {
+        href: a.getAttribute('href') || app,
+        label: (a.textContent || '').replace(/\s+/g, ' ').trim() || app
+      });
+    });
+
+    const items = apps.filter((app) => visible.has(app)).slice(0, 6).map((app) => visible.get(app));
+    if (!items.length) {
+      list.hidden = true;
+      list.innerHTML = '';
+      empty.hidden = false;
+      return;
+    }
+
+    list.innerHTML = items.map((item) =>
+      `<li><a href="${escapeHtml(item.href)}"><i class="fas fa-arrow-right" aria-hidden="true"></i><span>${escapeHtml(item.label)}</span></a></li>`
+    ).join('');
+    list.hidden = false;
+    empty.hidden = true;
   }
 
   function scheduleRender(force) {

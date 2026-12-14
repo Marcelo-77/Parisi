@@ -8,7 +8,7 @@
   const DEFAULT_COLOR = '#1e3a8a';
   const DEFAULT_TONE = 50;
   const LANG_STORAGE_KEY = 'doubley-site-lang';
-  const STYLE_HREF = 'screen-display.css?v=20261201sidebar1';
+  const STYLE_HREF = 'screen-display.css?v=20261214menu1';
   const WELCOME_MESSAGE_KEY = 'doubley_welcome_message';
   const DEFAULT_WELCOME_TITLE = 'Warehouse and Control Module';
   const DEFAULT_WELCOME_SUBTITLE = 'Manage products, locations, movements and warehouse operations.';
@@ -20,6 +20,8 @@
     Home: 'Início',
     Exit: 'Sair',
     Menu: 'Menu',
+    Expand: 'Expandir',
+    Collapse: 'Recolher',
     Users: 'Usuários',
     'New User': 'Novo Usuário',
     'Search User': 'Pesquisar Usuário',
@@ -951,16 +953,110 @@
     return { sections, exitPresent };
   }
 
+  function sameAppPage(candidate, page) {
+    const left = String(candidate || '').trim().toLowerCase();
+    const right = String(page || '').trim().toLowerCase();
+    return Boolean(left && right && left === right);
+  }
+
+  function itemMatchesPage(item, page) {
+    if (!item || !page) return false;
+    return sameAppPage(item.app, page) || sameAppPage(item.href, page);
+  }
+
   function sectionContainsPage(section, page) {
-    if (!page) return false;
-    if (section.items.some((item) => item.app === page || item.href === page)) return true;
-    return section.groups.some((group) => group.items.some((item) => item.app === page || item.href === page));
+    if (!page || !section) return false;
+    if ((section.items || []).some((item) => itemMatchesPage(item, page))) return true;
+    return (section.groups || []).some((group) => (group.items || []).some((item) => itemMatchesPage(item, page)));
+  }
+
+  function groupContainsPage(group, page) {
+    if (!page || !group) return false;
+    return (group.items || []).some((item) => itemMatchesPage(item, page));
+  }
+
+  function setPlusButtonState(btn, isOpen) {
+    if (!btn) return;
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    btn.setAttribute('aria-label', isOpen ? tr('Collapse') : tr('Expand'));
+    btn.title = isOpen ? tr('Collapse') : tr('Expand');
+    btn.textContent = isOpen ? '−' : '+';
+  }
+
+  function createPlusButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ssd-nav-plus';
+    setPlusButtonState(btn, false);
+    return btn;
+  }
+
+  function getChildGroups(wrap) {
+    return Array.from(wrap.querySelectorAll(':scope > .ssd-nav-sub > .ssd-nav-group, :scope > .ssd-module-options > .ssd-module-group'));
+  }
+
+  function setGroupOpen(groupWrap, isOpen) {
+    groupWrap.classList.toggle('is-open', isOpen);
+    const plus = groupWrap.querySelector(':scope > .ssd-nav-group-row > .ssd-nav-plus, :scope > .ssd-module-group-row > .ssd-nav-plus');
+    setPlusButtonState(plus, isOpen);
+  }
+
+  function openParentSubmenusOnly(wrap) {
+    wrap.classList.add('is-open');
+    getChildGroups(wrap).forEach((group) => {
+      if (group.classList.contains('is-current')) {
+        setGroupOpen(group, true);
+        return;
+      }
+      setGroupOpen(group, false);
+    });
+  }
+
+  function closeParentBranch(wrap) {
+    getChildGroups(wrap).forEach((group) => setGroupOpen(group, false));
+    wrap.classList.remove('is-open');
+  }
+
+  function bindParentLabel(wrap, labelEl, startOpen) {
+    if (startOpen) openParentSubmenusOnly(wrap);
+    else closeParentBranch(wrap);
+
+    labelEl.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!wrap.classList.contains('is-open')) {
+        openParentSubmenusOnly(wrap);
+        return;
+      }
+      if (getChildGroups(wrap).some((group) => group.classList.contains('is-open'))) {
+        openParentSubmenusOnly(wrap);
+        return;
+      }
+      closeParentBranch(wrap);
+    });
+  }
+
+  function bindChildLabelAndPlus(groupWrap, labelEl, plusBtn, startOpen) {
+    setGroupOpen(groupWrap, Boolean(startOpen));
+
+    labelEl.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setGroupOpen(groupWrap, !groupWrap.classList.contains('is-open'));
+    });
+
+    plusBtn.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setGroupOpen(groupWrap, !groupWrap.classList.contains('is-open'));
+    });
   }
 
   function appendNavLink(container, item, page) {
     const a = document.createElement('a');
     a.href = item.href;
-    a.className = (item.app === page || item.href === page) ? 'is-active' : '';
+    a.className = itemMatchesPage(item, page) ? 'is-active' : '';
+    if (itemMatchesPage(item, page)) a.setAttribute('aria-current', 'page');
     a.innerHTML = `<i class="fas ${item.icon}" aria-hidden="true"></i><span data-ssd-en="${escapeHtml(item.label)}">${escapeHtml(tr(item.label))}</span>`;
     container.appendChild(a);
   }
@@ -1045,37 +1141,74 @@
     nav.appendChild(home);
 
     tree.sections.forEach((section) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'ssd-nav-section' + (sectionContainsPage(section, page) ? ' is-open' : '');
+      const allItems = sectionItems(section);
+      if (!allItems.length) return;
 
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'ssd-nav-link ssd-nav-toggle';
-      toggle.innerHTML = `<i class="fas ${section.icon}" aria-hidden="true"></i><span data-ssd-en="${escapeHtml(section.label)}">${escapeHtml(tr(section.label))}</span>`;
-      toggle.addEventListener('click', () => {
-        wrap.classList.toggle('is-open');
-      });
+      const hasGroups = (section.groups || []).some((group) => (group.items || []).length);
+      const sectionOpen = sectionContainsPage(section, page);
+      const wrap = document.createElement('div');
+      wrap.className = 'ssd-nav-section' + (sectionOpen ? ' is-current' : '');
+
+      const row = document.createElement('div');
+      row.className = 'ssd-nav-row';
+
+      const label = document.createElement('button');
+      label.type = 'button';
+      label.className = 'ssd-nav-link ssd-nav-label' + (sectionOpen ? ' is-active' : '');
+      label.innerHTML = `<i class="fas ${section.icon}" aria-hidden="true"></i><span data-ssd-en="${escapeHtml(section.label)}">${escapeHtml(tr(section.label))}</span>`;
+
+      row.appendChild(label);
+      wrap.appendChild(row);
 
       const sub = document.createElement('div');
       sub.className = 'ssd-nav-sub';
 
-      section.items.forEach((item) => appendNavLink(sub, item, page));
+      (section.items || []).forEach((item) => appendNavLink(sub, item, page));
 
-      section.groups.forEach((group) => {
-        const title = document.createElement('span');
-        title.className = 'ssd-nav-section-title';
-        title.setAttribute('data-ssd-en', group.label);
-        title.textContent = tr(group.label);
-        sub.appendChild(title);
-        group.items.forEach((item) => appendNavLink(sub, item, page));
+      (section.groups || []).forEach((group) => {
+        if (!(group.items || []).length) return;
+        const groupOpen = groupContainsPage(group, page);
+        const groupWrap = document.createElement('div');
+        groupWrap.className = 'ssd-nav-group' + (groupOpen ? ' is-current' : '');
+
+        const groupRow = document.createElement('div');
+        groupRow.className = 'ssd-nav-group-row';
+
+        const groupLabel = document.createElement('button');
+        groupLabel.type = 'button';
+        groupLabel.className = 'ssd-nav-group-label';
+        groupLabel.innerHTML = `<i class="fas ${group.icon || 'fa-folder'}" aria-hidden="true"></i><span data-ssd-en="${escapeHtml(group.label)}">${escapeHtml(tr(group.label))}</span>`;
+
+        const groupPlus = createPlusButton();
+        groupPlus.classList.add('ssd-nav-plus--group');
+
+        groupRow.appendChild(groupLabel);
+        groupRow.appendChild(groupPlus);
+        groupWrap.appendChild(groupRow);
+
+        const groupSub = document.createElement('div');
+        groupSub.className = 'ssd-nav-group-sub';
+        group.items.forEach((item) => appendNavLink(groupSub, item, page));
+        groupWrap.appendChild(groupSub);
+
+        bindChildLabelAndPlus(groupWrap, groupLabel, groupPlus, groupOpen);
+        sub.appendChild(groupWrap);
       });
 
-      wrap.appendChild(toggle);
       wrap.appendChild(sub);
+      // Parent menus have no + — only child submenus do.
+      bindParentLabel(wrap, label, sectionOpen || (!hasGroups && sectionOpen));
       nav.appendChild(wrap);
     });
 
     aside.appendChild(nav);
+
+    window.requestAnimationFrame(() => {
+      const active = aside.querySelector('a.is-active');
+      if (active && typeof active.scrollIntoView === 'function') {
+        active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    });
 
     if (tree.exitPresent) {
       const footer = document.createElement('div');
@@ -1276,92 +1409,86 @@
 
     const moduleGrid = drawer.querySelector('#ssdModuleGrid');
 
-    function collapseAllModules(except) {
-      moduleGrid?.querySelectorAll('.ssd-module-block.is-open').forEach((block) => {
-        if (except && block === except) return;
-        block.classList.remove('is-open');
-        const toggle = block.querySelector('.ssd-module-card');
-        if (toggle) toggle.setAttribute('aria-expanded', 'false');
-      });
-    }
-
     function appendModuleAppLink(container, item) {
       const a = document.createElement('a');
-      a.className = 'ssd-module-app-link';
+      const active = itemMatchesPage(item, page);
+      a.className = 'ssd-module-app-link' + (active ? ' is-active' : '');
+      if (active) a.setAttribute('aria-current', 'page');
       a.href = item.href;
       a.innerHTML = `<i class="fas ${item.icon}" aria-hidden="true"></i><span data-ssd-en="${escapeHtml(item.label)}">${escapeHtml(tr(item.label))}</span><i class="fas fa-chevron-right" aria-hidden="true"></i>`;
       container.appendChild(a);
     }
 
-    (tree.sections || []).forEach((section, index) => {
+    (tree.sections || []).forEach((section) => {
       const items = sectionItems(section);
       if (!items.length) return;
 
+      const hasGroups = (section.groups || []).some((group) => (group.items || []).length);
       const blurb = SECTION_BLURBS[section.label] || 'Open module';
+      const sectionOpen = sectionContainsPage(section, page);
       const block = document.createElement('div');
-      block.className = 'ssd-module-block';
+      block.className = 'ssd-module-block' + (sectionOpen ? ' is-current' : '');
+
+      const card = document.createElement('div');
+      card.className = 'ssd-module-card-row';
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ssd-module-card';
-      btn.setAttribute('aria-expanded', 'false');
-      if (items.length > 1) {
-        btn.setAttribute('aria-controls', `ssdModuleOptions-${index}`);
-      }
       btn.innerHTML = `
         <span class="ssd-module-icon"><i class="fas ${section.icon}" aria-hidden="true"></i></span>
         <span class="ssd-module-copy">
           <strong data-ssd-en="${escapeHtml(section.label)}">${escapeHtml(tr(section.label))}</strong>
           <small data-ssd-en="${escapeHtml(blurb)}">${escapeHtml(tr(blurb))}</small>
         </span>
-        <i class="fas ${items.length > 1 ? 'fa-chevron-down' : 'fa-chevron-right'} ssd-module-chevron" aria-hidden="true"></i>
       `;
 
-      btn.addEventListener('click', () => {
-        if (items.length === 1) {
+      // Parent module has no + — only child submenus do.
+      card.appendChild(btn);
+      block.appendChild(card);
+
+      if (items.length === 1) {
+        btn.addEventListener('click', () => {
           window.location.href = items[0].href;
-          return;
-        }
-        const willOpen = !block.classList.contains('is-open');
-        collapseAllModules(block);
-        block.classList.toggle('is-open', willOpen);
-        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        if (willOpen) {
-          block.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }
-      });
-
-      block.appendChild(btn);
-
-      if (items.length > 1) {
+        });
+      } else {
         const options = document.createElement('div');
         options.className = 'ssd-module-options';
-        options.id = `ssdModuleOptions-${index}`;
 
         (section.items || []).forEach((item) => appendModuleAppLink(options, item));
+
         (section.groups || []).forEach((group) => {
           if (!(group.items || []).length) return;
-          const title = document.createElement('span');
-          title.className = 'ssd-module-group-title';
-          title.setAttribute('data-ssd-en', group.label);
-          title.textContent = tr(group.label);
-          options.appendChild(title);
-          group.items.forEach((item) => appendModuleAppLink(options, item));
-        });
+          const groupOpen = groupContainsPage(group, page);
+          const groupWrap = document.createElement('div');
+          groupWrap.className = 'ssd-module-group' + (groupOpen ? ' is-current' : '');
 
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'ssd-module-close';
-        closeBtn.innerHTML = `<i class="fas fa-xmark" aria-hidden="true"></i><span data-ssd-en="Close">${escapeHtml(tr('Close'))}</span>`;
-        closeBtn.addEventListener('click', (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          block.classList.remove('is-open');
-          btn.setAttribute('aria-expanded', 'false');
+          const groupRow = document.createElement('div');
+          groupRow.className = 'ssd-module-group-row';
+
+          const groupLabel = document.createElement('button');
+          groupLabel.type = 'button';
+          groupLabel.className = 'ssd-module-group-label';
+          groupLabel.innerHTML = `<i class="fas ${group.icon || 'fa-folder'}" aria-hidden="true"></i><span data-ssd-en="${escapeHtml(group.label)}">${escapeHtml(tr(group.label))}</span>`;
+
+          const groupPlus = createPlusButton();
+          groupPlus.classList.add('ssd-nav-plus--group');
+
+          groupRow.appendChild(groupLabel);
+          groupRow.appendChild(groupPlus);
+          groupWrap.appendChild(groupRow);
+
+          const groupSub = document.createElement('div');
+          groupSub.className = 'ssd-module-group-sub';
+          group.items.forEach((item) => appendModuleAppLink(groupSub, item));
+          groupWrap.appendChild(groupSub);
+
+          bindChildLabelAndPlus(groupWrap, groupLabel, groupPlus, groupOpen);
+          options.appendChild(groupWrap);
         });
-        options.appendChild(closeBtn);
 
         block.appendChild(options);
+        bindParentLabel(block, btn, sectionOpen || (!hasGroups && sectionOpen));
       }
 
       moduleGrid?.appendChild(block);
@@ -1370,12 +1497,10 @@
     function openDrawer() {
       drawer.hidden = false;
       document.body.classList.add('ssd-mobile-menu-open');
-      collapseAllModules();
     }
 
     function closeDrawer() {
       if (page === 'warehouse-home.html') {
-        collapseAllModules();
         return;
       }
       drawer.hidden = true;

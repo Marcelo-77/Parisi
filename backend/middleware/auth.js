@@ -237,6 +237,16 @@ async function protectPages(req, res, next) {
     const pageApp = getPageApplicationName(path);
     touchSessionFromRequest(req, pageApp);
 
+    const visitorKey = getSessionUserKey(req);
+    const visitApp = path === '/'
+      ? 'warehouse-home.html'
+      : path.replace(/^\//, '').split('?')[0].split('#')[0];
+    if (visitorKey && visitApp && visitApp.endsWith('.html')) {
+      require('../services/userAppVisitService')
+        .recordVisit(visitorKey, visitApp)
+        .catch((error) => console.warn('App visit log:', error.message));
+    }
+
     if (isRootSession(req)) {
       return next();
     }
