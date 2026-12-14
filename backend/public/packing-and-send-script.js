@@ -460,16 +460,23 @@
       applyParsedNote(parsed);
       const filled = summarizeFilled(parsed);
       const seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
-      if (!filled.length) {
-        setOcrStatus(`Could not read header in ${seconds}s. Fill fields manually, then Save.`);
-      } else {
-        setOcrStatus(`Header filled in ${seconds}s: ${filled.join(', ')}. Enter dimensions manually, then Save.`);
+      const addressFilled = data.customerAddressUpdate && data.customerAddressUpdate.updated;
+      let status = !filled.length
+        ? `Could not read header in ${seconds}s. Fill fields manually, then Save.`
+        : `Header filled in ${seconds}s: ${filled.join(', ')}. Enter dimensions manually, then Save.`;
+      if (addressFilled) {
+        status += ` Customer ${parsed.customerCode} master address was empty and was updated.`;
       }
-      window.alert(
+      setOcrStatus(status);
+
+      let alertMsg =
         'Picking note photo will not be stored.\n\n'
         + 'Only the header fields read from the note are kept. '
-        + 'Enter dimensions manually and Save.'
-      );
+        + 'Enter dimensions manually and Save.';
+      if (addressFilled) {
+        alertMsg += `\n\nCustomer ${parsed.customerCode} had no address in master data — it was updated from this picking note.`;
+      }
+      window.alert(alertMsg);
     } catch (error) {
       if (runId !== ocrRunId || error.name === 'AbortError') return;
       setOcrStatus(error.message || 'Could not read photo. Fill the fields manually.');
