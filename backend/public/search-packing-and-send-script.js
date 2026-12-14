@@ -55,6 +55,42 @@
     return params.toString();
   }
 
+  function emptyRow(message) {
+    return `<tr class="pwp-empty-row"><td colspan="10">${escapeHtml(message)}</td></tr>`;
+  }
+
+  function renderRow(row) {
+    const freight = row.freightAmount != null ? Number(row.freightAmount).toFixed(2) : '—';
+    return `
+      <tr class="item-data-row mobile-result-row">
+        <td data-label="Upload Date">${escapeHtml(formatUploadDate(row.createdAt))}</td>
+        <td data-label="Picking No."><strong>${escapeHtml(row.pickingNumber || '—')}</strong></td>
+        <td data-label="Customer">${escapeHtml(row.customerCode || '—')}</td>
+        <td data-label="SO">${escapeHtml(row.soNumber || '—')}</td>
+        <td data-label="Address">${escapeHtml(row.deliverToAddress || '—')}</td>
+        <td data-label="Type">${escapeHtml(row.packType || '—')}</td>
+        <td data-label="Qty">${escapeHtml(row.packCount || '—')}</td>
+        <td data-label="Tracking">${escapeHtml(row.trackingNumber || '—')}</td>
+        <td data-label="Freight">${escapeHtml(freight)}</td>
+        <td data-label="Transport">${escapeHtml(transportLabel(row.transport))}</td>
+      </tr>
+      <tr class="item-actions-row" data-packing-id="${escapeHtml(row.id)}">
+        <td colspan="10" class="action-buttons-cell td-actions">
+          <div class="action-buttons">
+            <a class="btn btn-primary btn-action" href="packing-and-send.html?edit=${encodeURIComponent(row.id)}">
+              <i class="fas fa-pen"></i> Edit
+            </a>
+            <button type="button" class="btn btn-danger btn-action pwp-delete-btn"
+              data-id="${escapeHtml(row.id)}"
+              data-picking="${escapeHtml(row.pickingNumber || '')}">
+              <i class="fas fa-trash-alt"></i> Delete
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
   async function search() {
     try {
       const qs = buildQuery();
@@ -63,33 +99,32 @@
       if (!res.ok || !data.success) throw new Error(data.error || 'Search failed');
       const rows = Array.isArray(data.data) ? data.data : [];
       if (!rows.length) {
-        resultsBody.innerHTML = '<tr><td colspan="11">No packing records found.</td></tr>';
+        resultsBody.innerHTML = emptyRow('No packing records found.');
         resultCount.textContent = '(0)';
         return;
       }
-      resultsBody.innerHTML = rows.map((row) => `
-        <tr>
-          <td>${escapeHtml(formatUploadDate(row.createdAt))}</td>
-          <td>${escapeHtml(row.pickingNumber || '—')}</td>
-          <td>${escapeHtml(row.customerCode || '—')}</td>
-          <td>${escapeHtml(row.soNumber || '—')}</td>
-          <td>${escapeHtml(row.deliverToAddress || '—')}</td>
-          <td>${escapeHtml(row.packType || '—')}</td>
-          <td>${escapeHtml(row.packCount || '—')}</td>
-          <td>${escapeHtml(row.trackingNumber || '—')}</td>
-          <td>${escapeHtml(row.freightAmount != null ? Number(row.freightAmount).toFixed(2) : '—')}</td>
-          <td>${escapeHtml(transportLabel(row.transport))}</td>
-          <td>
-            <a class="btn btn-primary" style="padding:6px 10px;font-size:0.8rem" href="packing-and-send.html?edit=${encodeURIComponent(row.id)}">
-              <i class="fas fa-pen"></i> Edit
-            </a>
-          </td>
-        </tr>
-      `).join('');
+      resultsBody.innerHTML = rows.map(renderRow).join('');
       resultCount.textContent = `(${rows.length})`;
     } catch (error) {
-      resultsBody.innerHTML = `<tr><td colspan="11">${escapeHtml(error.message || 'Search failed')}</td></tr>`;
+      resultsBody.innerHTML = emptyRow(error.message || 'Search failed');
       resultCount.textContent = '(0)';
+    }
+  }
+
+  async function deletePacking(id, pickingNumber) {
+    const label = pickingNumber ? `picking "${pickingNumber}"` : 'this packing record';
+    if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+
+    try {
+      const res = await fetch(`${API}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'Delete failed');
+      await search();
+    } catch (error) {
+      window.alert(error.message || 'Could not delete packing.');
     }
   }
 
@@ -98,9 +133,15 @@
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
-    resultsBody.innerHTML = '<tr><td colspan="11">Use Search to load records.</td></tr>';
+    resultsBody.innerHTML = emptyRow('Use Search to load records.');
     resultCount.textContent = '';
   }
+
+  resultsBody?.addEventListener('click', (event) => {
+    const btn = event.target.closest('.pwp-delete-btn');
+    if (!btn) return;
+    deletePacking(btn.getAttribute('data-id'), btn.getAttribute('data-picking') || '');
+  });
 
   document.getElementById('searchBtn')?.addEventListener('click', search);
   document.getElementById('clearBtn')?.addEventListener('click', clearFilters);

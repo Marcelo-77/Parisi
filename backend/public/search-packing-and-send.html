@@ -8,10 +8,10 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="warehouse-styles.css">
   <link rel="stylesheet" href="pesquisa-styles.css">
-  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261214pwp1">
+  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215del1">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="search-packing-page">
   <script src="auth-check.js"></script>
   <script src="header-menu.js"></script>
   <script src="menu-access.js?v=20261214menu1"></script>
@@ -29,20 +29,20 @@
 
     <main class="main-content">
       <div class="pwp-layout">
-        <section class="pwp-card">
+        <section class="pwp-card filters-section pwp-filters">
           <h2><i class="fas fa-filter"></i> Filters</h2>
-          <div class="pwp-grid">
+          <div class="pwp-grid pwp-filter-grid">
             <div class="form-group">
               <label for="filterPicking"><i class="fas fa-hashtag"></i> Picking No.</label>
-              <input type="text" id="filterPicking" maxlength="40">
+              <input type="text" id="filterPicking" maxlength="40" autocomplete="off">
             </div>
             <div class="form-group">
               <label for="filterCustomer"><i class="fas fa-user"></i> Customer Code</label>
-              <input type="text" id="filterCustomer" maxlength="40">
+              <input type="text" id="filterCustomer" maxlength="40" autocomplete="off">
             </div>
             <div class="form-group">
               <label for="filterSo"><i class="fas fa-file-invoice"></i> SO Number</label>
-              <input type="text" id="filterSo" maxlength="40">
+              <input type="text" id="filterSo" maxlength="40" autocomplete="off">
             </div>
             <div class="form-group">
               <label for="filterType"><i class="fas fa-box"></i> Type</label>
@@ -55,14 +55,14 @@
             </div>
             <div class="form-group">
               <label for="filterTracking"><i class="fas fa-truck"></i> Tracking Number</label>
-              <input type="text" id="filterTracking" maxlength="80">
+              <input type="text" id="filterTracking" maxlength="80" autocomplete="off">
             </div>
             <div class="form-group">
               <label for="filterUploadDate"><i class="fas fa-calendar-day"></i> Upload Date</label>
               <input type="date" id="filterUploadDate" title="Search by the day the packing was uploaded">
             </div>
           </div>
-          <div class="pwp-actions" style="margin-top:12px">
+          <div class="pwp-actions pwp-filter-actions">
             <button type="button" class="btn btn-primary" id="searchBtn"><i class="fas fa-search"></i> Search</button>
             <button type="button" class="btn btn-secondary" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
             <a class="btn btn-secondary" href="packing-and-send.html"><i class="fas fa-plus"></i> New Packing</a>
@@ -70,10 +70,10 @@
           </div>
         </section>
 
-        <section class="pwp-card">
+        <section class="pwp-card results-container">
           <h3><i class="fas fa-list"></i> Results <span id="resultCount" style="color:#64748b;font-weight:600;font-size:0.85rem"></span></h3>
-          <div class="pwp-table-wrap">
-            <table class="pwp-table">
+          <div class="table-container pwp-table-wrap">
+            <table class="warehouse-table pwp-table">
               <thead>
                 <tr>
                   <th>Upload Date</th>
@@ -86,11 +86,10 @@
                   <th>Tracking</th>
                   <th>Freight</th>
                   <th>Transport</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="resultsBody">
-                <tr><td colspan="11">Use Search to load records.</td></tr>
+                <tr class="pwp-empty-row"><td colspan="10">Use Search to load records.</td></tr>
               </tbody>
             </table>
           </div>
@@ -99,6 +98,6 @@
     </main>
   </div>
 
-  <script src="search-packing-and-send-script.js?v=20261215freight1"></script>
+  <script src="search-packing-and-send-script.js?v=20261215del1"></script>
 </body>
 </html>

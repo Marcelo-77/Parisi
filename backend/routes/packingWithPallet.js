@@ -154,4 +154,20 @@ router.patch(
   }
 );
 
+router.delete(
+  '/:id',
+  [param('id').isUUID()],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const deleted = await packingWithPalletService.remove(req.params.id);
+      res.json({ success: true, message: 'Packing deleted', data: deleted });
+    } catch (error) {
+      console.error('Error deleting packing with pallet:', error);
+      const status = /not found/i.test(error.message || '') ? 404 : 400;
+      res.status(status).json({ success: false, error: error.message || 'Error deleting packing record' });
+    }
+  }
+);
+
 module.exports = router;

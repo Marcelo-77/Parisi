@@ -376,12 +376,35 @@ async function update(id, data) {
   return getById(id);
 }
 
+async function remove(id) {
+  await ensureTables();
+  const existing = await getById(id);
+  if (!existing) throw new Error('Packing record not found.');
+
+  await query(`DELETE FROM ${TABLE} WHERE id = $1`, [id]);
+
+  if (existing.photoUrl) {
+    try {
+      const fileName = path.basename(String(existing.photoUrl));
+      if (fileName && !fileName.includes('..')) {
+        const fullPath = path.join(PHOTO_DIR, fileName);
+        if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
+      }
+    } catch (_) {
+      // Photo cleanup is best-effort.
+    }
+  }
+
+  return existing;
+}
+
 module.exports = {
   ensureTables,
   list,
   getById,
   create,
   update,
+  remove,
   PACK_TYPES: Array.from(PACK_TYPES),
   TRANSPORTS: Array.from(TRANSPORTS)
 };
