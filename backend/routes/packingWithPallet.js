@@ -1,0 +1,111 @@
+const express = require('express');
+const { body, param, query: queryValidator, validationResult } = require('express-validator');
+const packingWithPalletService = require('../services/packingWithPalletService');
+const { getSessionUserKey } = require('../middleware/auth');
+
+const router = express.Router();
+
+const handleValidationErrors = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ success: false, error: 'Invalid data', details: errors.array() });
+  }
+  next();
+};
+
+router.get(
+  '/',
+  [
+    queryValidator('pickingNumber').optional().trim(),
+    queryValidator('customerCode').optional().trim(),
+    queryValidator('soNumber').optional().trim(),
+    queryValidator('packType').optional().trim(),
+    queryValidator('trackingNumber').optional().trim()
+  ],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const data = await packingWithPalletService.list(req.query);
+      res.json({ success: true, data, total: data.length });
+    } catch (error) {
+      console.error('Error listing packing with pallet:', error);
+      res.status(500).json({ success: false, error: error.message || 'Error listing packing records' });
+    }
+  }
+);
+
+router.get(
+  '/:id',
+  [param('id').isUUID()],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const data = await packingWithPalletService.getById(req.params.id);
+      if (!data) return res.status(404).json({ success: false, error: 'Packing record not found' });
+      res.json({ success: true, data });
+    } catch (error) {
+      console.error('Error loading packing with pallet:', error);
+      res.status(500).json({ success: false, error: error.message || 'Error loading packing record' });
+    }
+  }
+);
+
+router.post(
+  '/',
+  [
+    body('pickingNumber').isString().trim().notEmpty().isLength({ max: 40 }),
+    body('customerCode').optional({ nullable: true }).isString().isLength({ max: 40 }),
+    body('customerReference').optional({ nullable: true }).isString().isLength({ max: 80 }),
+    body('soNumber').optional({ nullable: true }).isString().isLength({ max: 40 }),
+    body('deliverToAddress').optional({ nullable: true }).isString(),
+    body('packType').isString().trim().notEmpty(),
+    body('packCount').optional({ nullable: true }),
+    body('trackingNumber').optional({ nullable: true }).isString().isLength({ max: 80 }),
+    body('transport').optional({ nullable: true }).isString().isLength({ max: 40 }),
+    body('notes').optional({ nullable: true }).isString(),
+    body('photoDataUrl').optional({ nullable: true }).isString(),
+    body('items').optional({ nullable: true }).isArray()
+  ],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const created = await packingWithPalletService.create(req.body, getSessionUserKey(req));
+      res.status(201).json({ success: true, message: 'Packing saved', data: created });
+    } catch (error) {
+      console.error('Error creating packing with pallet:', error);
+      res.status(400).json({ success: false, error: error.message || 'Error saving packing record' });
+    }
+  }
+);
+
+router.patch(
+  '/:id',
+  [
+    param('id').isUUID(),
+    body('pickingNumber').optional().isString().trim().isLength({ max: 40 }),
+    body('customerCode').optional({ nullable: true }).isString().isLength({ max: 40 }),
+    body('customerReference').optional({ nullable: true }).isString().isLength({ max: 80 }),
+    body('soNumber').optional({ nullable: true }).isString().isLength({ max: 40 }),
+    body('deliverToAddress').optional({ nullable: true }).isString(),
+    body('packType').optional().isString().trim(),
+    body('packCount').optional({ nullable: true }),
+    body('trackingNumber').optional({ nullable: true }).isString().isLength({ max: 80 }),
+    body('transport').optional({ nullable: true }).isString().isLength({ max: 40 }),
+    body('notes').optional({ nullable: true }).isString(),
+    body('photoDataUrl').optional({ nullable: true }).isString(),
+    body('items').optional({ nullable: true }).isArray()
+  ],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const updated = await packingWithPalletService.update(req.params.id, req.body);
+      res.json({ success: true, message: 'Packing updated', data: updated });
+    } catch (error) {
+      console.error('Error updating packing with pallet:', error);
+      const status = /not found/i.test(error.message || '') ? 404 : 400;
+      res.status(status).json({ success: false, error: error.message || 'Error updating packing record' });
+    }
+  }
+);
+
+module.exports = router;

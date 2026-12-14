@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="screen-display-boot.js?v=20261214menu1"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Double-Y Warehouse System - Packing and Send</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="warehouse-styles.css">
+  <link rel="stylesheet" href="pesquisa-styles.css">
+  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261214pwp1">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <script src="auth-check.js"></script>
+  <script src="header-menu.js"></script>
+  <script src="menu-access.js?v=20261214menu1"></script>
+  <script src="dev-environment-badge.js"></script>
+
+  <div class="container">
+    <header class="header">
+      <div class="header-stats-row" style="display:none"></div>
+      <div class="header-content">
+        <h1><i class="fas fa-warehouse"></i> Double-Y Warehouse System</h1>
+        <p class="header-search-users-label" id="pwpPageTitle">Packing and Send</p>
+        <div class="header-actions" id="standardHeaderMenuMount"></div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <form id="packingForm" class="pwp-layout" autocomplete="off">
+        <input type="hidden" id="packingId">
+
+        <section class="pwp-card">
+          <h2><i class="fas fa-camera"></i> Picking Note Photo</h2>
+          <p class="pwp-help">Take a photo of the finished picking note. Check the fields below and save. Tracking/Transport can be filled later.</p>
+          <div class="pwp-photo-row">
+            <div class="pwp-photo-preview" id="photoPreview">No photo yet</div>
+            <div>
+              <div class="pwp-photo-actions">
+                <label class="btn btn-primary" for="photoInput">
+                  <i class="fas fa-camera"></i> Take / Choose Photo
+                </label>
+                <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+                <button type="button" class="btn btn-secondary" id="clearPhotoBtn">
+                  <i class="fas fa-eraser"></i> Clear Photo
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pwp-card">
+          <h2><i class="fas fa-clipboard-list"></i> Picking Details</h2>
+          <div class="pwp-grid">
+            <div class="form-group">
+              <label for="pickingNumber"><i class="fas fa-hashtag"></i> Picking No. *</label>
+              <input type="text" id="pickingNumber" maxlength="40" required>
+            </div>
+            <div class="form-group">
+              <label for="customerCode"><i class="fas fa-user"></i> Customer Code</label>
+              <input type="text" id="customerCode" maxlength="40">
+            </div>
+            <div class="form-group">
+              <label for="customerReference"><i class="fas fa-bookmark"></i> Customer Reference</label>
+              <input type="text" id="customerReference" maxlength="80">
+            </div>
+            <div class="form-group">
+              <label for="soNumber"><i class="fas fa-file-invoice"></i> SO Number</label>
+              <input type="text" id="soNumber" maxlength="40">
+            </div>
+            <div class="form-group pwp-span-2">
+              <label for="deliverToAddress"><i class="fas fa-map-marker-alt"></i> Deliver to (Address)</label>
+              <textarea id="deliverToAddress" maxlength="500" placeholder="Address from the picking note"></textarea>
+            </div>
+            <div class="form-group pwp-span-3">
+              <label><i class="fas fa-box"></i> Type *</label>
+              <div class="pwp-type-group">
+                <label><input type="radio" name="packType" value="pallet" checked> Pallet</label>
+                <label><input type="radio" name="packType" value="skid"> Skid</label>
+                <label><input type="radio" name="packType" value="box"> Box</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="packCount"><i class="fas fa-layer-group"></i> Qty (Box/Pallet/Skid)</label>
+              <input type="number" id="packCount" min="1" step="1" value="1">
+            </div>
+            <div class="form-group">
+              <label for="trackingNumber"><i class="fas fa-truck"></i> Tracking Number</label>
+              <input type="text" id="trackingNumber" maxlength="80" placeholder="Fill later if needed">
+            </div>
+            <div class="form-group">
+              <label for="transport"><i class="fas fa-shipping-fast"></i> Transport</label>
+              <select id="transport">
+                <option value="">— Select later —</option>
+                <option value="allied">Allied</option>
+                <option value="australia_post">Australia Post</option>
+                <option value="fastway">Fastway</option>
+                <option value="others">Others</option>
+              </select>
+            </div>
+            <div class="form-group pwp-span-3">
+              <label for="notes"><i class="fas fa-sticky-note"></i> Notes</label>
+              <textarea id="notes" maxlength="1000"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="pwp-card">
+          <div class="pwp-items-head">
+            <h3><i class="fas fa-ruler-combined"></i> Dimensions & Weight</h3>
+            <button type="button" class="btn btn-secondary" id="addItemBtn">
+              <i class="fas fa-plus"></i> Add unit
+            </button>
+          </div>
+          <p class="pwp-help">One or more rows (example: Pallet 1 = 153 x 90 x 164 — 115 kg).</p>
+          <div id="itemsContainer"></div>
+        </section>
+
+        <section class="pwp-card pwp-actions">
+          <button type="button" class="btn btn-secondary" id="cancelBtn"><i class="fas fa-undo"></i> Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> Save</button>
+          <a class="btn btn-secondary" href="search-packing-and-send.html"><i class="fas fa-search"></i> Search</a>
+          <button type="button" class="btn btn-danger" id="closeBtn"><i class="fas fa-times"></i> Close</button>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <script src="packing-and-send-script.js?v=20261214pwp1"></script>
+</body>
+</html>

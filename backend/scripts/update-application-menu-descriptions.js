@@ -30,6 +30,8 @@ const systemApplicationMenus = [
   { application: 'picking.html', menuName: 'Picking' },
   { application: 'separation-picking.html', menuName: 'Separation_Picking' },
   { application: 'double-checking.html', menuName: 'Double_Checking' },
+  { application: 'packing-and-send.html', menuName: 'Packing_and_Send' },
+  { application: 'search-packing-and-send.html', menuName: 'Packing_and_Send_Search' },
   { application: 'last-check-label.html', menuName: 'Packing' },
   { application: 'help.html', menuName: 'Help' },
   { application: 'applications.html', menuName: 'Applications' },

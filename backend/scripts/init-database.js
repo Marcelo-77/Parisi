@@ -322,6 +322,44 @@ async function initDatabase() {
     await query(`ALTER TABLE customer ALTER COLUMN cust_nm_customer TYPE VARCHAR(100)`);
     console.log('✅ Tabela customer criada/verificada');
 
+    await query(`
+      CREATE TABLE IF NOT EXISTS packing_with_pallet (
+        id UUID PRIMARY KEY,
+        picking_number VARCHAR(40) NOT NULL,
+        customer_code VARCHAR(40),
+        customer_reference VARCHAR(80),
+        so_number VARCHAR(40),
+        deliver_to_address TEXT,
+        pack_type VARCHAR(20) NOT NULL,
+        pack_count INTEGER,
+        photo_path VARCHAR(255),
+        tracking_number VARCHAR(80),
+        transport VARCHAR(40),
+        notes TEXT,
+        created_by VARCHAR(100),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    await query(`
+      CREATE TABLE IF NOT EXISTS packing_with_pallet_item (
+        id BIGSERIAL PRIMARY KEY,
+        packing_id UUID NOT NULL REFERENCES packing_with_pallet(id) ON DELETE CASCADE,
+        line_no INTEGER NOT NULL,
+        label VARCHAR(40),
+        length_cm NUMERIC(10,2),
+        width_cm NUMERIC(10,2),
+        height_cm NUMERIC(10,2),
+        weight_kg NUMERIC(10,2),
+        notes VARCHAR(200)
+      )
+    `);
+    await query(`
+      CREATE INDEX IF NOT EXISTS idx_packing_with_pallet_picking
+      ON packing_with_pallet (picking_number)
+    `);
+    console.log('✅ Tabelas packing_with_pallet criadas/verificadas');
+
     // movement: adicionar FK para customer (cust_cd_id)
     await query(`
       ALTER TABLE movement
@@ -426,6 +464,8 @@ async function initDatabase() {
       { application: 'picking.html', menuName: 'Picking' },
       { application: 'separation-picking.html', menuName: 'Separation_Picking' },
       { application: 'double-checking.html', menuName: 'Double_Checking' },
+      { application: 'packing-and-send.html', menuName: 'Packing_and_Send' },
+      { application: 'search-packing-and-send.html', menuName: 'Packing_and_Send_Search' },
       { application: 'last-check-label.html', menuName: 'Packing' },
       { application: 'help.html', menuName: 'Help' },
       { application: 'Order_of_Service.html', menuName: 'Church_Order_of_Service' },

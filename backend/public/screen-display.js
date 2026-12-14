@@ -97,6 +97,8 @@
     'Order Sent for Picking': 'Pedido Enviado para Separação',
     'Separation and Picking': 'Separação e Picking',
     'Sent for Double Checking': 'Enviado para Dupla Conferência',
+    'Packing and Send': 'Packing and Send',
+    'Search Packing and Send': 'Pesquisar Packing and Send',
     Church: 'Igreja',
     'Order of Service': 'Ordem de Culto',
     'Search Order of Service': 'Pesquisar Ordem de Culto',

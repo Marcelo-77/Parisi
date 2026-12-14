@@ -16,7 +16,8 @@ const PAGE_ACCESS_ALIASES = {
   'New-Company.html': 'warehouse.html',
   'search-company.html': 'warehouse.html',
   'new-customer.html': 'customer.html',
-  'search-customer.html': 'customer.html'
+  'search-customer.html': 'customer.html',
+  'search-packing-and-send.html': 'packing-and-send.html'
 };
 
 function signToken(payload) {

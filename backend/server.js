@@ -31,6 +31,7 @@ const testCasesRoutes = require('./routes/testCases');
 const forkliftDriversRoutes = require('./routes/forkliftDrivers');
 const locationCodeSettingsRoutes = require('./routes/locationCodeSettings');
 const welcomeMessageSettingsRoutes = require('./routes/welcomeMessageSettings');
+const packingWithPalletRoutes = require('./routes/packingWithPallet');
 const systemSettingsService = require('./services/systemSettingsService');
 const { isAuthenticated, protectPages, requireAuth } = require('./middleware/auth');
 const funcionarioServiceDB = require('./services/funcionarioServiceDB');
@@ -188,6 +189,7 @@ app.use('/ar-cache', express.static(path.join(__dirname, 'public', 'ar-cache'), 
 
 // Serve static files
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads/packing-photos', express.static(path.join(__dirname, 'uploads', 'packing-photos')));
 
 // Protect API routes (except /api/auth, registered above)
 app.use('/api', requireAuth);
@@ -205,6 +207,7 @@ app.use('/api/system-applications', systemApplicationsRoutes);
 app.use('/api/user-applications', userApplicationsRoutes);
 app.use('/api/situations', situationsRoutes);
 app.use('/api/picking', pickingRoutes);
+app.use('/api/packing-and-send', packingWithPalletRoutes);
 app.use('/api/warehouse-map', warehouseMapRoutes);
 app.use('/api/system-documentation', systemDocumentationRoutes);
 app.use('/api/news', newsRoutes);
