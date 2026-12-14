@@ -63,7 +63,7 @@
       if (!res.ok || !data.success) throw new Error(data.error || 'Search failed');
       const rows = Array.isArray(data.data) ? data.data : [];
       if (!rows.length) {
-        resultsBody.innerHTML = '<tr><td colspan="10">No packing records found.</td></tr>';
+        resultsBody.innerHTML = '<tr><td colspan="11">No packing records found.</td></tr>';
         resultCount.textContent = '(0)';
         return;
       }
@@ -77,6 +77,7 @@
           <td>${escapeHtml(row.packType || '—')}</td>
           <td>${escapeHtml(row.packCount || '—')}</td>
           <td>${escapeHtml(row.trackingNumber || '—')}</td>
+          <td>${escapeHtml(row.freightAmount != null ? Number(row.freightAmount).toFixed(2) : '—')}</td>
           <td>${escapeHtml(transportLabel(row.transport))}</td>
           <td>
             <a class="btn btn-primary" style="padding:6px 10px;font-size:0.8rem" href="packing-and-send.html?edit=${encodeURIComponent(row.id)}">
@@ -87,7 +88,7 @@
       `).join('');
       resultCount.textContent = `(${rows.length})`;
     } catch (error) {
-      resultsBody.innerHTML = `<tr><td colspan="10">${escapeHtml(error.message || 'Search failed')}</td></tr>`;
+      resultsBody.innerHTML = `<tr><td colspan="11">${escapeHtml(error.message || 'Search failed')}</td></tr>`;
       resultCount.textContent = '(0)';
     }
   }
@@ -97,7 +98,7 @@
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
-    resultsBody.innerHTML = '<tr><td colspan="10">Use Search to load records.</td></tr>';
+    resultsBody.innerHTML = '<tr><td colspan="11">Use Search to load records.</td></tr>';
     resultCount.textContent = '';
   }
 

@@ -28,6 +28,7 @@ function mapHeader(row) {
     packCount: row.pack_count != null ? Number(row.pack_count) : null,
     photoUrl: row.photo_path || null,
     trackingNumber: row.tracking_number,
+    freightAmount: row.freight_amount != null ? Number(row.freight_amount) : null,
     transport: row.transport,
     notes: row.notes,
     createdBy: row.created_by,
@@ -147,6 +148,10 @@ async function ensureTables() {
     CREATE INDEX IF NOT EXISTS idx_packing_with_pallet_created
     ON ${TABLE} (created_at)
   `);
+  await query(`
+    ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS freight_amount NUMERIC(12,2)
+  `);
 }
 
 async function list(filters = {}) {
@@ -236,8 +241,8 @@ async function create(data, userKey) {
       `INSERT INTO ${TABLE} (
         id, picking_number, customer_code, customer_reference, so_number,
         deliver_to_address, pack_type, pack_count, photo_path,
-        tracking_number, transport, notes, created_by
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        tracking_number, freight_amount, transport, notes, created_by
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
       [
         id,
         pickingNumber,
@@ -249,6 +254,7 @@ async function create(data, userKey) {
         packCount,
         photoPath,
         data.trackingNumber ? String(data.trackingNumber).trim().substring(0, 80) : null,
+        parseNumber(data.freightAmount),
         normalizeTransport(data.transport),
         data.notes ? String(data.notes).trim() : null,
         userKey || null
@@ -307,8 +313,9 @@ async function update(id, data) {
            pack_count = $8,
            photo_path = $9,
            tracking_number = $10,
-           transport = $11,
-           notes = $12,
+           freight_amount = $11,
+           transport = $12,
+           notes = $13,
            updated_at = NOW()
        WHERE id = $1`,
       [
@@ -334,6 +341,9 @@ async function update(id, data) {
         data.trackingNumber != null
           ? (String(data.trackingNumber).trim().substring(0, 80) || null)
           : existing.trackingNumber,
+        data.freightAmount != null
+          ? parseNumber(data.freightAmount)
+          : existing.freightAmount,
         data.transport != null
           ? normalizeTransport(data.transport)
           : existing.transport,
