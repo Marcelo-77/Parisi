@@ -38,10 +38,20 @@
             <div class="pwp-photo-preview" id="photoPreview">No photo yet</div>
             <div>
               <div class="pwp-photo-actions">
-                <label class="btn btn-primary" for="photoInput">
-                  <i class="fas fa-camera"></i> Take / Choose Photo
+                <label class="btn btn-primary" for="cameraInput">
+                  <i class="fas fa-camera"></i> Take Photo
                 </label>
-                <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+                <label class="btn btn-primary" for="uploadInput">
+                  <i class="fas fa-upload"></i> Upload
+                </label>
+                <input type="file" id="uploadInput" accept="image/*" hidden>
+                <button type="button" class="btn btn-secondary" id="readPhotoBtn" hidden>
+                  <i class="fas fa-bolt"></i> Read fields
+                </button>
+                <button type="button" class="btn btn-secondary" id="skipOcrBtn" hidden>
+                  <i class="fas fa-forward"></i> Skip reading
+                </button>
                 <button type="button" class="btn btn-secondary" id="clearPhotoBtn">
                   <i class="fas fa-eraser"></i> Clear Photo
                 </button>
@@ -129,6 +139,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="packing-and-send-script.js?v=20261214ocr1"></script>
+  <script src="packing-and-send-script.js?v=20261214ocr4"></script>
 </body>
 </html>
