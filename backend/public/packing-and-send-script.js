@@ -500,6 +500,9 @@
         alertMsg += `\n\nCustomer ${parsed.customerCode} had no address in master data — it was updated from this picking note.`;
       }
       window.alert(alertMsg);
+      // Discard picking-note image so it is never kept or saved.
+      setPhoto(null);
+      setOcrStatus(`${status} Note photo discarded (not stored).`);
     } catch (error) {
       if (runId !== ocrRunId || error.name === 'AbortError') return;
       setOcrStatus(error.message || 'Could not read photo. Fill the fields manually.');
@@ -512,11 +515,18 @@
     ocrRunId += 1;
     if (ocrAbort) ocrAbort.abort();
     setOcrBusy(false);
+    if (selectedPhotoKind() === 'picking_note') {
+      setPhoto(null);
+      setOcrStatus('Reading skipped. Note photo discarded (not stored). Fill the fields manually and Save.');
+      return;
+    }
     setOcrStatus('Reading skipped. Fill the fields manually and Save.');
   }
 
   function readPayload() {
     const items = readItems();
+    const photoKind = selectedPhotoKind();
+    const storePhoto = photoKind === 'product' && Boolean(photoDataUrl);
     return {
       pickingNumber: fieldValue('pickingNumber'),
       customerCode: fieldValue('customerCode'),
@@ -529,8 +539,10 @@
       freightAmount: fieldValue('freightAmount'),
       transport: fieldValue('transport'),
       notes: fieldValue('notes'),
-      // Picking-note photos are for OCR only and are not stored.
-      photoDataUrl: shouldStorePhoto() ? photoDataUrl : null,
+      photoKind,
+      storePhoto,
+      // Picking-note photos are OCR-only — never sent for storage.
+      photoDataUrl: storePhoto ? photoDataUrl : null,
       items
     };
   }
@@ -563,6 +575,12 @@
     const method = id ? 'PATCH' : 'POST';
 
     try {
+      // Never keep a picking-note image around during save.
+      if (payload.photoKind !== 'product') {
+        photoDataUrl = null;
+        payload.photoDataUrl = null;
+        payload.storePhoto = false;
+      }
       const res = await fetch(url, {
         method,
         credentials: 'same-origin',
@@ -625,6 +643,14 @@
   document.querySelectorAll('input[name="photoKind"]').forEach((radio) => {
     radio.addEventListener('change', refreshPhotoKindUi);
   });
+  function startNew() {
+    clearForm();
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', 'packing-and-send.html');
+    }
+  }
+
+  document.getElementById('newBtn')?.addEventListener('click', startNew);
   document.getElementById('cancelBtn')?.addEventListener('click', clearForm);
   document.getElementById('closeBtn')?.addEventListener('click', () => {
     window.location.href = 'warehouse-home.html';

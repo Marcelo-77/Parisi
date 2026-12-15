@@ -108,6 +108,8 @@ router.post(
     body('freightAmount').optional({ nullable: true }),
     body('transport').optional({ nullable: true }).isString().isLength({ max: 40 }),
     body('notes').optional({ nullable: true }).isString(),
+    body('photoKind').optional({ nullable: true }).isString().isLength({ max: 20 }),
+    body('storePhoto').optional({ nullable: true }),
     body('photoDataUrl').optional({ nullable: true }).isString(),
     body('items').optional({ nullable: true }).isArray()
   ],
@@ -138,6 +140,8 @@ router.patch(
     body('freightAmount').optional({ nullable: true }),
     body('transport').optional({ nullable: true }).isString().isLength({ max: 40 }),
     body('notes').optional({ nullable: true }).isString(),
+    body('photoKind').optional({ nullable: true }).isString().isLength({ max: 20 }),
+    body('storePhoto').optional({ nullable: true }),
     body('photoDataUrl').optional({ nullable: true }).isString(),
     body('items').optional({ nullable: true }).isArray()
   ],

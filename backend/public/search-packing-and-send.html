@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="warehouse-styles.css">
   <link rel="stylesheet" href="pesquisa-styles.css">
-  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215del1">
+  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215view2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="search-packing-page">
@@ -98,6 +98,27 @@
     </main>
   </div>
 
-  <script src="search-packing-and-send-script.js?v=20261215del1"></script>
+  <div id="pwpViewModal" class="modal" aria-hidden="true">
+    <div class="modal-content modal-large item-details-modal-content">
+      <div class="modal-header success item-details-modal-header">
+        <h3 id="pwpViewTitle"><i class="fas fa-info-circle"></i> Packing Details</h3>
+        <p id="pwpViewSubtitle" class="item-modal-subtitle"></p>
+        <button type="button" class="modal-close" id="pwpViewCloseX" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body item-details-modal-body">
+        <div id="pwpViewDetails" class="item-details"></div>
+      </div>
+      <div class="modal-footer item-modal-footer form-actions item-details-modal-footer">
+        <button type="button" class="btn btn-secondary" id="pwpViewCloseBtn">
+          <i class="fas fa-times"></i> Close
+        </button>
+        <a class="btn btn-primary" id="pwpViewEditBtn" href="#">
+          <i class="fas fa-edit"></i> Edit Packing
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="search-packing-and-send-script.js?v=20261215view2"></script>
 </body>
 </html>
