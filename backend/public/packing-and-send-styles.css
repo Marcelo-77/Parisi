@@ -14,6 +14,31 @@ body.search-packing-page .pwp-layout {
   width: 100%;
   margin: 0;
 }
+body.search-packing-page .pwp-table tbody tr.pwp-row-express,
+body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row,
+body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-actions-row {
+  background: #fff9e6 !important;
+}
+body.search-packing-page .pwp-table tbody tr.pwp-row-express:hover,
+body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover {
+  background: #fff3cc !important;
+}
+.pwp-express-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-weight: 650;
+  color: #334155;
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+}
+.pwp-express-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: #ca8a04;
+}
 .pwp-card {
   background: #fff;
   border: 1px solid #e2e8f0;
@@ -462,6 +487,12 @@ body.search-packing-page #pwpViewDetails .pwp-view-photo-img {
     margin: 0 0 4px;
     padding: 10px 12px 12px;
     background: #f8fafc;
+  }
+
+  body.search-packing-page .pwp-table tbody tr.item-data-row.pwp-row-express,
+  body.search-packing-page .pwp-table tbody tr.item-actions-row.pwp-row-express {
+    background: #fff9e6 !important;
+    border-color: #fde68a;
   }
 
   body.search-packing-page .pwp-table tbody tr.item-data-row td {
