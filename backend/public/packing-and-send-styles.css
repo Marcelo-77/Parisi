@@ -186,6 +186,19 @@
   color: #64748b;
   font-size: 0.88rem;
 }
+.pwp-customer-name {
+  margin-top: 6px;
+  font-weight: 650;
+  color: #0f172a;
+  min-height: 1.1em;
+}
+.pwp-customer-name.is-found {
+  color: #1d4ed8;
+}
+.pwp-customer-name.is-missing {
+  color: #b45309;
+  font-weight: 600;
+}
 .pwp-table-wrap {
   overflow: auto;
   border: 1px solid #e2e8f0;
@@ -208,6 +221,12 @@
 body.search-packing-page .pwp-table tbody tr.item-actions-row td {
   border-bottom: 1px solid #eef2f7;
   background: #f8fafc;
+}
+body.search-packing-page .pwp-result-customer-name {
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: #475569;
+  font-weight: 600;
 }
 body.search-packing-page .pwp-table .action-buttons {
   display: flex;

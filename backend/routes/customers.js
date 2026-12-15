@@ -54,6 +54,29 @@ router.get(
   }
 );
 
+// GET /api/customers/by-code/:code
+router.get(
+  '/by-code/:code',
+  [param('code').isString().trim().notEmpty().isLength({ max: 40 })],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const customer = await customerService.getByCode(req.params.code);
+      if (!customer) {
+        return res.status(404).json({ success: false, error: 'Customer not found' });
+      }
+      res.json({ success: true, data: customer });
+    } catch (error) {
+      console.error('Error loading customer by code:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Error loading customer',
+        message: error.message
+      });
+    }
+  }
+);
+
 // GET /api/customers/:id
 router.get(
   '/:id',

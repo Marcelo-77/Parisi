@@ -1,5 +1,6 @@
 (function () {
   const API = '/api/packing-and-send';
+  const CUSTOMERS_API = '/api/customers';
   const form = document.getElementById('packingForm');
   const packingIdInput = document.getElementById('packingId');
   const itemsContainer = document.getElementById('itemsContainer');
@@ -9,10 +10,12 @@
   const ocrStatus = document.getElementById('ocrStatus');
   const readPhotoBtn = document.getElementById('readPhotoBtn');
   const skipOcrBtn = document.getElementById('skipOcrBtn');
+  const customerNameDisplay = document.getElementById('customerNameDisplay');
   let photoDataUrl = null;
   let ocrRunId = 0;
   let ocrBusy = false;
   let ocrAbort = null;
+  let customerLookupToken = 0;
 
   function selectedPhotoKind() {
     return document.querySelector('input[name="photoKind"]:checked')?.value || 'picking_note';
@@ -217,6 +220,49 @@
     return `${y}-${m}-${d}`;
   }
 
+  function setCustomerNameDisplay(name, state) {
+    if (!customerNameDisplay) return;
+    if (!name) {
+      customerNameDisplay.textContent = state === 'missing'
+        ? 'Customer not found for this code.'
+        : '';
+      customerNameDisplay.classList.toggle('is-missing', state === 'missing');
+      customerNameDisplay.classList.toggle('is-found', false);
+      return;
+    }
+    customerNameDisplay.textContent = name;
+    customerNameDisplay.classList.toggle('is-missing', false);
+    customerNameDisplay.classList.toggle('is-found', true);
+  }
+
+  async function lookupCustomerName(code) {
+    const cleaned = String(code || '').trim();
+    const token = ++customerLookupToken;
+    if (!cleaned) {
+      setCustomerNameDisplay('');
+      return;
+    }
+    try {
+      const res = await fetch(`${CUSTOMERS_API}/by-code/${encodeURIComponent(cleaned)}`, {
+        credentials: 'same-origin'
+      });
+      if (token !== customerLookupToken) return;
+      if (res.status === 404) {
+        setCustomerNameDisplay('', 'missing');
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) {
+        setCustomerNameDisplay('', 'missing');
+        return;
+      }
+      setCustomerNameDisplay(data.data.custNmCustomer || data.data.cust_nm_customer || '');
+    } catch (_) {
+      if (token !== customerLookupToken) return;
+      setCustomerNameDisplay('');
+    }
+  }
+
   function clearForm() {
     packingIdInput.value = '';
     ['pickingNumber', 'customerCode', 'customerReference', 'soNumber', 'deliverToAddress',
@@ -224,6 +270,7 @@
     setField('packCount', '1');
     setField('transport', '');
     setField('uploadDate', todayLocalIsoDate());
+    setCustomerNameDisplay('');
     setPhotoKind('picking_note');
     setPhoto(null);
     setOcrStatus('');
@@ -243,6 +290,11 @@
     setField('transport', data.transport || '');
     setField('notes', data.notes);
     setField('uploadDate', toDateInputValue(data.createdAt));
+    if (data.customerName) {
+      setCustomerNameDisplay(data.customerName);
+    } else {
+      lookupCustomerName(data.customerCode);
+    }
     if (data.photoUrl) {
       setPhotoKind('product');
       photoDataUrl = null;
@@ -271,7 +323,10 @@
   function applyParsedNote(parsed) {
     if (!parsed) return;
     if (parsed.pickingNumber) setField('pickingNumber', parsed.pickingNumber);
-    if (parsed.customerCode) setField('customerCode', parsed.customerCode);
+    if (parsed.customerCode) {
+      setField('customerCode', parsed.customerCode);
+      lookupCustomerName(parsed.customerCode);
+    }
     if (parsed.customerReference) setField('customerReference', parsed.customerReference);
     if (parsed.soNumber) setField('soNumber', parsed.soNumber);
     if (parsed.deliverToAddress) setField('deliverToAddress', parsed.deliverToAddress);
@@ -649,6 +704,10 @@
       window.history.replaceState({}, '', 'packing-and-send.html');
     }
   }
+
+  const customerCodeInput = document.getElementById('customerCode');
+  customerCodeInput?.addEventListener('blur', () => lookupCustomerName(customerCodeInput.value));
+  customerCodeInput?.addEventListener('change', () => lookupCustomerName(customerCodeInput.value));
 
   document.getElementById('newBtn')?.addEventListener('click', startNew);
   document.getElementById('cancelBtn')?.addEventListener('click', clearForm);

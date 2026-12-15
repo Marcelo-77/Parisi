@@ -21,6 +21,7 @@ function mapHeader(row) {
     id: row.id,
     pickingNumber: row.picking_number,
     customerCode: row.customer_code,
+    customerName: row.customer_name != null ? String(row.customer_name).trim() : null,
     customerReference: row.customer_reference,
     soNumber: row.so_number,
     deliverToAddress: row.deliver_to_address,
@@ -169,41 +170,45 @@ async function list(filters = {}) {
   let idx = 1;
 
   if (filters.pickingNumber) {
-    where.push(`picking_number ILIKE $${idx++}`);
+    where.push(`p.picking_number ILIKE $${idx++}`);
     values.push(`%${String(filters.pickingNumber).trim()}%`);
   }
   if (filters.customerCode) {
-    where.push(`customer_code ILIKE $${idx++}`);
+    where.push(`p.customer_code ILIKE $${idx++}`);
     values.push(`%${String(filters.customerCode).trim()}%`);
   }
   if (filters.soNumber) {
-    where.push(`so_number ILIKE $${idx++}`);
+    where.push(`p.so_number ILIKE $${idx++}`);
     values.push(`%${String(filters.soNumber).trim()}%`);
   }
   if (filters.packType) {
     const packType = normalizePackType(filters.packType);
     if (packType) {
-      where.push(`pack_type = $${idx++}`);
+      where.push(`p.pack_type = $${idx++}`);
       values.push(packType);
     }
   }
   if (filters.trackingNumber) {
-    where.push(`tracking_number ILIKE $${idx++}`);
+    where.push(`p.tracking_number ILIKE $${idx++}`);
     values.push(`%${String(filters.trackingNumber).trim()}%`);
   }
   if (filters.uploadDate) {
     const day = String(filters.uploadDate).trim().slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-      where.push(`created_at::date = $${idx++}::date`);
+      where.push(`p.created_at::date = $${idx++}::date`);
       values.push(day);
     }
   }
 
   const sql = `
-    SELECT *
-    FROM ${TABLE}
+    SELECT p.*, c.cust_nm_customer AS customer_name
+    FROM ${TABLE} p
+    LEFT JOIN customer c
+      ON p.customer_code IS NOT NULL
+     AND TRIM(p.customer_code) <> ''
+     AND UPPER(TRIM(c.cust_cd_code)) = UPPER(TRIM(p.customer_code))
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
-    ORDER BY created_at DESC
+    ORDER BY p.created_at DESC
     LIMIT 200
   `;
   const result = await query(sql, values);
@@ -212,7 +217,16 @@ async function list(filters = {}) {
 
 async function getById(id) {
   await ensureTables();
-  const header = await query(`SELECT * FROM ${TABLE} WHERE id = $1`, [id]);
+  const header = await query(
+    `SELECT p.*, c.cust_nm_customer AS customer_name
+     FROM ${TABLE} p
+     LEFT JOIN customer c
+       ON p.customer_code IS NOT NULL
+      AND TRIM(p.customer_code) <> ''
+      AND UPPER(TRIM(c.cust_cd_code)) = UPPER(TRIM(p.customer_code))
+     WHERE p.id = $1`,
+    [id]
+  );
   const mapped = mapHeader(header.rows[0]);
   if (!mapped) return null;
   const items = await query(
