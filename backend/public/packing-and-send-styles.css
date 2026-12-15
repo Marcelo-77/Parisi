@@ -104,13 +104,22 @@ body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover
   gap: 8px;
 }
 .pwp-card h2 i, .pwp-card h3 i { color: #2563eb; }
-.pwp-grid {
+.pwp-grid,
+.pwp-details-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-.pwp-grid .form-group { margin: 0; }
-.pwp-grid label {
+.pwp-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pwp-details-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+.pwp-grid .form-group,
+.pwp-details-grid .form-group { margin: 0; }
+.pwp-grid label,
+.pwp-details-grid label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -119,10 +128,14 @@ body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover
   color: #334155;
   font-size: 0.86rem;
 }
-.pwp-grid label i { color: #2563eb; width: 14px; }
+.pwp-grid label i,
+.pwp-details-grid label i { color: #2563eb; width: 14px; }
 .pwp-grid input,
 .pwp-grid select,
-.pwp-grid textarea {
+.pwp-grid textarea,
+.pwp-details-grid input,
+.pwp-details-grid select,
+.pwp-details-grid textarea {
   width: 100%;
   min-height: 40px;
   border: 1px solid #cbd5e1;
@@ -131,49 +144,102 @@ body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover
   font-size: 0.92rem;
   box-sizing: border-box;
 }
-.pwp-grid textarea { min-height: 72px; resize: vertical; }
+.pwp-grid textarea,
+.pwp-details-grid textarea { min-height: 72px; resize: vertical; }
 .pwp-span-2 { grid-column: span 2; }
 .pwp-span-3 { grid-column: span 3; }
+.pwp-col-picking-date { grid-column: span 4; }
+.pwp-col-code { grid-column: span 2; }
+.pwp-col-section { grid-column: span 2; }
+.pwp-col-ref { grid-column: span 2; }
+.pwp-col-so { grid-column: span 2; }
+.pwp-col-address,
+.pwp-col-ship,
+.pwp-col-ship-help,
+.pwp-col-notes { grid-column: 1 / -1; }
 .pwp-picking-with-date {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.35fr) 132px;
   gap: 10px;
   align-items: end;
+  width: 100%;
 }
 .pwp-picking-with-date > div {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
+.pwp-picking-wrap {
+  max-width: none;
+}
 .pwp-date-wrap {
-  width: 138px;
+  width: 132px;
 }
 .pwp-freight-row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1.6fr) 120px minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, 1.35fr)   /* Tracking */
+    minmax(88px, 0.7fr) /* Freight */
+    minmax(0, 1.2fr)    /* Transport */
+    minmax(0, 1.05fr)   /* Aus Post Size */
+    68px;               /* Qty */
   gap: 10px;
   align-items: end;
+  width: 100%;
 }
 .pwp-freight-row > div {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  width: 100%;
 }
-.pwp-qty-wrap { width: 72px; }
-.pwp-freight-wrap { width: 120px; }
+.pwp-tracking-wrap,
+.pwp-transport-wrap,
+.pwp-aus-size-wrap,
+.pwp-freight-wrap {
+  max-width: none;
+  width: 100%;
+}
+.pwp-qty-wrap {
+  width: 68px;
+}
+.pwp-freight-wrap .pwp-freight-input,
+.pwp-qty-wrap .pwp-qty-input {
+  max-width: none;
+  width: 100%;
+}
+.pwp-aus-size-wrap.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.pwp-aus-size-wrap select {
+  min-height: 40px;
+  font-size: 0.86rem;
+  padding: 6px 8px;
+}
+.pwp-col-ship-help {
+  grid-column: 1 / -1;
+  margin: -4px 0 0;
+}
 .pwp-grid .pwp-date-input,
 .pwp-grid .pwp-freight-input,
-.pwp-grid .pwp-qty-input {
+.pwp-grid .pwp-qty-input,
+.pwp-details-grid .pwp-date-input,
+.pwp-details-grid .pwp-freight-input,
+.pwp-details-grid .pwp-qty-input {
   min-height: 36px;
   padding: 6px 8px;
   font-size: 0.82rem;
   border-radius: 8px;
 }
+.pwp-grid .pwp-date-input,
+.pwp-details-grid .pwp-date-input {
+  background: #f8fafc;
+  color: #475569;
+}
 .pwp-grid .pwp-date-input {
   width: 138px;
   max-width: 138px;
-  background: #f8fafc;
-  color: #475569;
 }
 .pwp-grid .pwp-freight-input {
   width: 100%;
@@ -182,6 +248,11 @@ body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover
 .pwp-grid .pwp-qty-input {
   width: 100%;
   max-width: 72px;
+}
+.pwp-details-grid .pwp-freight-input,
+.pwp-details-grid .pwp-qty-input {
+  width: 100%;
+  max-width: none;
 }
 .pwp-photo-row {
   display: grid;
@@ -275,6 +346,12 @@ body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover
   margin: 0;
   color: #64748b;
   font-size: 0.88rem;
+}
+.pwp-col-section input[readonly] {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 650;
+  cursor: default;
 }
 .pwp-customer-name {
   margin-top: 6px;
@@ -401,11 +478,50 @@ body.search-packing-page #pwpViewDetails .pwp-view-photo-img {
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 1200px) {
+  .pwp-details-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pwp-col-picking-date { grid-column: span 3; }
+  .pwp-col-code { grid-column: span 1; }
+  .pwp-col-section { grid-column: span 1; }
+  .pwp-col-ref { grid-column: span 1; }
+  .pwp-col-so { grid-column: 1 / 3; }
+  .pwp-col-address,
+  .pwp-col-ship,
+  .pwp-col-ship-help,
+  .pwp-col-notes { grid-column: 1 / -1; }
+  .pwp-freight-row {
+    grid-template-columns:
+      minmax(0, 1.2fr)
+      96px
+      minmax(0, 1.1fr)
+      minmax(0, 1fr)
+      68px;
+  }
+}
 @media (max-width: 900px) {
-  .pwp-grid, .pwp-photo-row, .pwp-item-row {
+  .pwp-grid, .pwp-details-grid, .pwp-photo-row, .pwp-item-row {
     grid-template-columns: 1fr;
   }
   .pwp-span-2, .pwp-span-3 { grid-column: auto; }
+  .pwp-col-picking-date,
+  .pwp-col-code,
+  .pwp-col-section,
+  .pwp-col-ref,
+  .pwp-col-so,
+  .pwp-col-address,
+  .pwp-col-ship,
+  .pwp-col-ship-help,
+  .pwp-col-notes {
+    grid-column: auto;
+  }
+  .pwp-picking-with-date {
+    grid-template-columns: minmax(0, 1fr) 132px;
+  }
+  .pwp-picking-wrap {
+    max-width: none;
+  }
   .pwp-photo-preview { width: 100%; height: 240px; }
   .pwp-picking-with-date {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -416,21 +532,23 @@ body.search-packing-page #pwpViewDetails .pwp-view-photo-img {
     max-width: 132px;
   }
   .pwp-freight-row {
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: minmax(0, 1fr) 100px;
   }
+  .pwp-tracking-wrap,
+  .pwp-transport-wrap,
+  .pwp-aus-size-wrap,
   .pwp-freight-wrap,
-  .pwp-transport-wrap {
+  .pwp-qty-wrap {
+    max-width: none;
+    width: 100%;
+  }
+  .pwp-transport-wrap,
+  .pwp-aus-size-wrap,
+  .pwp-qty-wrap {
     grid-column: 1 / -1;
   }
-  .pwp-freight-wrap,
-  .pwp-grid .pwp-freight-input {
-    width: 100%;
-    max-width: none;
-  }
-  .pwp-qty-wrap,
-  .pwp-grid .pwp-qty-input {
+  .pwp-qty-wrap {
     max-width: 72px;
-    width: 72px;
   }
 }
 

@@ -96,6 +96,7 @@
   function setField(id, value) {
     const el = document.getElementById(id);
     if (el) el.value = value == null ? '' : String(value);
+    if (id === 'customerCode') refreshCustomerSection(el ? el.value : value);
   }
 
   function setOcrStatus(message) {
@@ -156,10 +157,16 @@
 
   function refreshTransportUi() {
     const ausGroup = document.getElementById('ausPostSizeGroup');
+    const ausSize = document.getElementById('ausPostSize');
+    const ausExpress = document.getElementById('ausPostExpress');
+    const ausHelp = document.getElementById('ausPostSizeHelp');
     const dimsSection = document.getElementById('dimensionsSection');
     const help = document.getElementById('itemsHelp');
     const isAus = isAustraliaPost();
-    if (ausGroup) ausGroup.hidden = !isAus;
+    if (ausGroup) ausGroup.classList.toggle('is-disabled', !isAus);
+    if (ausSize) ausSize.disabled = !isAus;
+    if (ausExpress) ausExpress.disabled = !isAus;
+    if (ausHelp) ausHelp.hidden = !isAus;
     if (!isAus) {
       setField('ausPostSize', '');
       setAusPostExpress(false);
@@ -172,13 +179,13 @@
     const size = selectedAusPostSize();
     const needsDims = size === 'box';
     if (dimsSection) dimsSection.hidden = Boolean(size) && !needsDims;
-    if (help) {
-      help.textContent = needsDims
-        ? 'Australia Post Box: enter dimensions/weight for each row.'
-        : size
-          ? 'Australia Post Extra Small / Small / Medium: no dimensions required.'
-          : 'Select Australia Post size. Box needs dimensions; Extra Small, Small and Medium do not.';
-    }
+    const ausMsg = needsDims
+      ? 'Australia Post Box: enter dimensions/weight for each row.'
+      : size
+        ? 'Australia Post Extra Small / Small / Medium: no dimensions required.'
+        : 'Select Australia Post size. Box needs dimensions; Extra Small, Small and Medium do not.';
+    if (ausHelp) ausHelp.textContent = ausMsg;
+    if (help) help.textContent = ausMsg;
   }
 
   function desiredRowCount() {
@@ -321,8 +328,33 @@
     customerNameDisplay.classList.toggle('is-found', true);
   }
 
+  function sectionFromCustomerCode(code) {
+    const raw = String(code == null ? '' : code)
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .trim();
+    if (!raw) return '';
+    const match = raw.match(/[A-Za-z]/);
+    const first = match ? match[0].toUpperCase() : '';
+    if (first === 'B') return 'Bathware';
+    if (first === 'F') return 'Furniture';
+    if (first === 'D') return 'Doorware';
+    return 'Other';
+  }
+
+  function refreshCustomerSection(codeOverride) {
+    const codeEl = document.getElementById('customerCode');
+    const sectionEl = document.getElementById('customerSection');
+    // Ignore Event/objects from addEventListener (String(event) => "[object Event]" → Other)
+    const code = (typeof codeOverride === 'string' || typeof codeOverride === 'number')
+      ? String(codeOverride)
+      : (codeEl ? codeEl.value : '');
+    if (!sectionEl) return;
+    sectionEl.value = sectionFromCustomerCode(code);
+  }
+
   async function lookupCustomerName(code) {
     const cleaned = String(code || '').trim();
+    refreshCustomerSection(cleaned);
     const token = ++customerLookupToken;
     if (!cleaned) {
       setCustomerNameDisplay('');
@@ -351,7 +383,7 @@
 
   function clearForm() {
     packingIdInput.value = '';
-    ['pickingNumber', 'customerCode', 'customerReference', 'soNumber', 'deliverToAddress',
+    ['pickingNumber', 'customerCode', 'customerReference', 'customerSection', 'soNumber', 'deliverToAddress',
       'trackingNumber', 'freightAmount', 'notes'].forEach((id) => setField(id, ''));
     setField('packCount', '1');
     setField('transport', '');
@@ -359,6 +391,7 @@
     setAusPostExpress(false);
     setField('uploadDate', todayLocalIsoDate());
     setCustomerNameDisplay('');
+    refreshCustomerSection();
     setPhotoKind('picking_note');
     setPhoto(null);
     setOcrStatus('');
@@ -371,6 +404,7 @@
     packingIdInput.value = data.id || '';
     setField('pickingNumber', data.pickingNumber);
     setField('customerCode', data.customerCode);
+    refreshCustomerSection(data.customerCode);
     setField('customerReference', data.customerReference);
     setField('soNumber', data.soNumber);
     setField('deliverToAddress', data.deliverToAddress);
@@ -417,6 +451,7 @@
     if (parsed.pickingNumber) setField('pickingNumber', parsed.pickingNumber);
     if (parsed.customerCode) {
       setField('customerCode', parsed.customerCode);
+      refreshCustomerSection(parsed.customerCode);
       lookupCustomerName(parsed.customerCode);
     }
     if (parsed.customerReference) setField('customerReference', parsed.customerReference);
@@ -816,8 +851,18 @@
   }
 
   const customerCodeInput = document.getElementById('customerCode');
-  customerCodeInput?.addEventListener('blur', () => lookupCustomerName(customerCodeInput.value));
-  customerCodeInput?.addEventListener('change', () => lookupCustomerName(customerCodeInput.value));
+  customerCodeInput?.addEventListener('input', () => {
+    refreshCustomerSection(customerCodeInput.value);
+  });
+  customerCodeInput?.addEventListener('blur', () => {
+    refreshCustomerSection(customerCodeInput.value);
+    lookupCustomerName(customerCodeInput.value);
+  });
+  customerCodeInput?.addEventListener('change', () => {
+    refreshCustomerSection(customerCodeInput.value);
+    lookupCustomerName(customerCodeInput.value);
+  });
+  refreshCustomerSection(customerCodeInput?.value || '');
 
   document.getElementById('transport')?.addEventListener('change', refreshTransportUi);
   document.getElementById('ausPostSize')?.addEventListener('change', refreshTransportUi);
