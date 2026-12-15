@@ -1232,6 +1232,17 @@ body.header-stats-hidden .header-stats-right .header-stat {
     transform: translateY(-2px);
 }
 
+.btn-danger {
+    background: #dc2626;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(220, 38, 38, 0.28);
+}
+
 .btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
