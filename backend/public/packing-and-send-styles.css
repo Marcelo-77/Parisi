@@ -1,4 +1,19 @@
-.pwp-layout { display: grid; gap: 14px; max-width: 1100px; margin: 0 auto; }
+.pwp-layout { display: grid; gap: 14px; max-width: 1100px; margin: 0 auto; width: 100%; }
+/* Search Packing: use full Search Product-style width */
+body.search-packing-page .container {
+  max-width: min(100%, 1680px);
+}
+body.search-packing-page .main-content {
+  width: 100%;
+  max-width: none;
+  justify-content: stretch;
+  align-items: stretch;
+}
+body.search-packing-page .pwp-layout {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
 .pwp-card {
   background: #fff;
   border: 1px solid #e2e8f0;
