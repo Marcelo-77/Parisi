@@ -45,7 +45,8 @@
       'Freight',
       'Transport',
       'Aus Post Size',
-      'Notes'
+      'Notes',
+      'Created By'
     ];
     const headerRow = headers.map((header) =>
       `<Cell><Data ss:Type="String">${escapeXml(header)}</Data></Cell>`
@@ -68,7 +69,8 @@
         freight != null ? freight.toFixed(2) : '',
         transportLabel(row.transport),
         parcelSizeLabel(row.parcelSize),
-        row.notes || ''
+        row.notes || '',
+        row.createdByName || row.createdBy || ''
       ].map((value) => `<Cell><Data ss:Type="String">${escapeXml(value)}</Data></Cell>`).join('');
       return `<Row>${cells}</Row>`;
     }).join('');
@@ -255,6 +257,7 @@ ${dataRows}
           <h4><i class="fas fa-hashtag"></i> Picking</h4>
           <p><strong>Picking No.:</strong> ${escapeHtml(data.pickingNumber || '—')}</p>
           <p><strong>Upload Date:</strong> ${escapeHtml(formatUploadDate(data.createdAt))}</p>
+          <p><strong>Created By:</strong> ${escapeHtml(data.createdByName || data.createdBy || '—')}</p>
           <p><strong>Qty:</strong> ${escapeHtml(data.packCount != null ? data.packCount : '—')}</p>
           <p><strong>Type:</strong> ${escapeHtml(data.packType || '—')}</p>
         </div>
