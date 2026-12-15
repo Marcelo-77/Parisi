@@ -91,8 +91,52 @@
   }
 
   function selectedPackType() {
+    if (isAustraliaPost() && selectedAusPostSize()) return 'box';
     const first = itemsContainer?.querySelector('.item-type')?.value;
     return normalizeUnitType(first || 'pallet');
+  }
+
+  function isAustraliaPost() {
+    return fieldValue('transport') === 'australia_post';
+  }
+
+  function selectedAusPostSize() {
+    return fieldValue('ausPostSize');
+  }
+
+  function ausPostNeedsDimensions() {
+    return selectedAusPostSize() === 'box';
+  }
+
+  function dimensionsRequired() {
+    if (!isAustraliaPost()) return true;
+    return ausPostNeedsDimensions();
+  }
+
+  function refreshTransportUi() {
+    const ausGroup = document.getElementById('ausPostSizeGroup');
+    const dimsSection = document.getElementById('dimensionsSection');
+    const help = document.getElementById('itemsHelp');
+    const isAus = isAustraliaPost();
+    if (ausGroup) ausGroup.hidden = !isAus;
+    if (!isAus) {
+      setField('ausPostSize', '');
+      if (dimsSection) dimsSection.hidden = false;
+      if (help) {
+        help.textContent = 'Qty above creates the rows. On each row choose Pallet, Skid or Box and enter dimensions/weight.';
+      }
+      return;
+    }
+    const size = selectedAusPostSize();
+    const needsDims = size === 'box';
+    if (dimsSection) dimsSection.hidden = Boolean(size) && !needsDims;
+    if (help) {
+      help.textContent = needsDims
+        ? 'Australia Post Box: enter dimensions/weight for each row.'
+        : size
+          ? 'Australia Post Extra Small / Small / Medium: no dimensions required.'
+          : 'Select Australia Post size. Box needs dimensions; Extra Small, Small and Medium do not.';
+    }
   }
 
   function desiredRowCount() {
@@ -269,12 +313,14 @@
       'trackingNumber', 'freightAmount', 'notes'].forEach((id) => setField(id, ''));
     setField('packCount', '1');
     setField('transport', '');
+    setField('ausPostSize', '');
     setField('uploadDate', todayLocalIsoDate());
     setCustomerNameDisplay('');
     setPhotoKind('picking_note');
     setPhoto(null);
     setOcrStatus('');
     syncRowsFromQty();
+    refreshTransportUi();
     document.getElementById('pwpPageTitle').textContent = 'Packing and Send';
   }
 
@@ -288,6 +334,7 @@
     setField('trackingNumber', data.trackingNumber);
     setField('freightAmount', data.freightAmount != null ? String(data.freightAmount) : '');
     setField('transport', data.transport || '');
+    setField('ausPostSize', data.parcelSize || '');
     setField('notes', data.notes);
     setField('uploadDate', toDateInputValue(data.createdAt));
     if (data.customerName) {
@@ -318,6 +365,7 @@
       addItemRow(items[i] || { unitType: items[0]?.unitType || 'pallet' }, i);
     }
     document.getElementById('pwpPageTitle').textContent = 'Edit Packing and Send';
+    refreshTransportUi();
   }
 
   function applyParsedNote(parsed) {
@@ -579,9 +627,12 @@
   }
 
   function readPayload() {
-    const items = readItems();
+    const needsDims = dimensionsRequired();
+    const items = needsDims ? readItems() : [];
     const photoKind = selectedPhotoKind();
     const storePhoto = photoKind === 'product' && Boolean(photoDataUrl);
+    const transport = fieldValue('transport');
+    const parcelSize = transport === 'australia_post' ? selectedAusPostSize() : '';
     return {
       pickingNumber: fieldValue('pickingNumber'),
       customerCode: fieldValue('customerCode'),
@@ -589,10 +640,11 @@
       soNumber: fieldValue('soNumber'),
       deliverToAddress: fieldValue('deliverToAddress'),
       packType: selectedPackType(),
-      packCount: String(items.length || desiredRowCount()),
+      packCount: String(needsDims ? (items.length || desiredRowCount()) : Math.max(1, desiredRowCount())),
       trackingNumber: fieldValue('trackingNumber'),
       freightAmount: fieldValue('freightAmount'),
-      transport: fieldValue('transport'),
+      transport,
+      parcelSize: parcelSize || null,
       notes: fieldValue('notes'),
       photoKind,
       storePhoto,
@@ -616,13 +668,22 @@
       window.alert('Picking number is required.');
       return;
     }
-    if (!payload.items.length) {
-      window.alert('Set Qty and fill at least one dimension row.');
+    if (payload.transport === 'australia_post' && !payload.parcelSize) {
+      window.alert('Select Australia Post size: Extra Small, Small, Medium or Box.');
       return;
     }
-    if (payload.items.some((item) => !item.unitType)) {
-      window.alert('Select Pallet, Skid or Box on each row.');
-      return;
+    const needsDims = !(payload.transport === 'australia_post'
+      && payload.parcelSize
+      && payload.parcelSize !== 'box');
+    if (needsDims) {
+      if (!payload.items.length) {
+        window.alert('Set Qty and fill at least one dimension row.');
+        return;
+      }
+      if (payload.items.some((item) => !item.unitType)) {
+        window.alert('Select Pallet, Skid or Box on each row.');
+        return;
+      }
     }
 
     const id = packingIdInput.value.trim();
@@ -708,6 +769,9 @@
   const customerCodeInput = document.getElementById('customerCode');
   customerCodeInput?.addEventListener('blur', () => lookupCustomerName(customerCodeInput.value));
   customerCodeInput?.addEventListener('change', () => lookupCustomerName(customerCodeInput.value));
+
+  document.getElementById('transport')?.addEventListener('change', refreshTransportUi);
+  document.getElementById('ausPostSize')?.addEventListener('change', refreshTransportUi);
 
   document.getElementById('newBtn')?.addEventListener('click', startNew);
   document.getElementById('cancelBtn')?.addEventListener('click', clearForm);

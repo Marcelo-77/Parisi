@@ -343,6 +343,7 @@ async function initDatabase() {
       )
     `);
     await query(`ALTER TABLE packing_with_pallet ADD COLUMN IF NOT EXISTS freight_amount NUMERIC(12,2)`);
+    await query(`ALTER TABLE packing_with_pallet ADD COLUMN IF NOT EXISTS parcel_size VARCHAR(20)`);
     await query(`
       CREATE TABLE IF NOT EXISTS packing_with_pallet_item (
         id BIGSERIAL PRIMARY KEY,
