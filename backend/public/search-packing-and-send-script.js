@@ -2,6 +2,11 @@
   const API = '/api/packing-and-send';
   const resultsBody = document.getElementById('resultsBody');
   const resultCount = document.getElementById('resultCount');
+  const viewModal = document.getElementById('pwpViewModal');
+  const viewDetails = document.getElementById('pwpViewDetails');
+  const viewTitle = document.getElementById('pwpViewTitle');
+  const viewSubtitle = document.getElementById('pwpViewSubtitle');
+  const viewEditBtn = document.getElementById('pwpViewEditBtn');
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -77,18 +82,125 @@
       <tr class="item-actions-row" data-packing-id="${escapeHtml(row.id)}">
         <td colspan="10" class="action-buttons-cell td-actions">
           <div class="action-buttons">
-            <a class="btn btn-primary btn-action" href="packing-and-send.html?edit=${encodeURIComponent(row.id)}">
-              <i class="fas fa-pen"></i> Edit
+            <button type="button" class="btn-action view pwp-view-btn" data-id="${escapeHtml(row.id)}" title="View details">
+              <i class="fas fa-eye"></i> <span>View</span>
+            </button>
+            <a class="btn-action edit" href="packing-and-send.html?edit=${encodeURIComponent(row.id)}" title="Edit">
+              <i class="fas fa-edit"></i> <span>Edit</span>
             </a>
-            <button type="button" class="btn btn-danger btn-action pwp-delete-btn"
+            <button type="button" class="btn-action delete pwp-delete-btn"
               data-id="${escapeHtml(row.id)}"
-              data-picking="${escapeHtml(row.pickingNumber || '')}">
-              <i class="fas fa-trash-alt"></i> Delete
+              data-picking="${escapeHtml(row.pickingNumber || '')}"
+              title="Delete">
+              <i class="fas fa-trash"></i> <span>Del.</span>
             </button>
           </div>
         </td>
       </tr>
     `;
+  }
+
+  function closeViewModal() {
+    if (!viewModal) return;
+    viewModal.classList.remove('show');
+    viewModal.style.display = 'none';
+    viewModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function openViewModal() {
+    if (!viewModal) return;
+    viewModal.classList.add('show');
+    viewModal.style.display = 'block';
+    viewModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function renderViewDetails(data) {
+    const items = Array.isArray(data.items) ? data.items : [];
+    const freight = data.freightAmount != null ? Number(data.freightAmount).toFixed(2) : '—';
+    const photoHtml = data.photoUrl
+      ? `<div class="detail-section detail-section--full">
+           <h4><i class="fas fa-image"></i> Photo</h4>
+           <img src="${escapeHtml(data.photoUrl)}" alt="Packing photo" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid #e2e8f0;background:#fff">
+         </div>`
+      : '';
+
+    const dimsHtml = items.length
+      ? `<table class="product-location-table" style="width:100%">
+           <thead>
+             <tr><th>#</th><th>Unit</th><th>L</th><th>W</th><th>H</th><th>Weight</th></tr>
+           </thead>
+           <tbody>
+             ${items.map((item, i) => `
+               <tr>
+                 <td>${i + 1}</td>
+                 <td>${escapeHtml(item.label || '—')}</td>
+                 <td>${escapeHtml(item.lengthCm != null ? item.lengthCm : '—')}</td>
+                 <td>${escapeHtml(item.widthCm != null ? item.widthCm : '—')}</td>
+                 <td>${escapeHtml(item.heightCm != null ? item.heightCm : '—')}</td>
+                 <td>${escapeHtml(item.weightKg != null ? item.weightKg : '—')}</td>
+               </tr>
+             `).join('')}
+           </tbody>
+         </table>`
+      : '<p>—</p>';
+
+    return `
+      <div class="item-details-grid">
+        <div class="detail-section">
+          <h4><i class="fas fa-hashtag"></i> Picking</h4>
+          <p><strong>Picking No.:</strong> ${escapeHtml(data.pickingNumber || '—')}</p>
+          <p><strong>Upload Date:</strong> ${escapeHtml(formatUploadDate(data.createdAt))}</p>
+          <p><strong>Qty:</strong> ${escapeHtml(data.packCount != null ? data.packCount : '—')}</p>
+          <p><strong>Type:</strong> ${escapeHtml(data.packType || '—')}</p>
+        </div>
+        <div class="detail-section">
+          <h4><i class="fas fa-user"></i> Customer</h4>
+          <p><strong>Code:</strong> ${escapeHtml(data.customerCode || '—')}</p>
+          <p><strong>Reference:</strong> ${escapeHtml(data.customerReference || '—')}</p>
+          <p><strong>SO:</strong> ${escapeHtml(data.soNumber || '—')}</p>
+        </div>
+        <div class="detail-section detail-section--full">
+          <h4><i class="fas fa-map-marker-alt"></i> Deliver to</h4>
+          <p>${escapeHtml(data.deliverToAddress || '—')}</p>
+        </div>
+        <div class="detail-section">
+          <h4><i class="fas fa-truck"></i> Shipping</h4>
+          <p><strong>Tracking:</strong> ${escapeHtml(data.trackingNumber || '—')}</p>
+          <p><strong>Freight:</strong> ${escapeHtml(freight)}</p>
+          <p><strong>Transport:</strong> ${escapeHtml(transportLabel(data.transport))}</p>
+        </div>
+        <div class="detail-section">
+          <h4><i class="fas fa-sticky-note"></i> Notes</h4>
+          <p>${escapeHtml(data.notes || '—')}</p>
+        </div>
+        <div class="detail-section detail-section--full">
+          <h4><i class="fas fa-ruler-combined"></i> Dimensions & Weight</h4>
+          ${dimsHtml}
+        </div>
+        ${photoHtml}
+      </div>
+    `;
+  }
+
+  async function viewPacking(id) {
+    try {
+      const res = await fetch(`${API}/${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.data) throw new Error(data.error || 'Record not found');
+      const row = data.data;
+      if (viewTitle) {
+        viewTitle.innerHTML = '<i class="fas fa-info-circle"></i> Packing Details';
+      }
+      if (viewSubtitle) {
+        viewSubtitle.textContent = `${row.pickingNumber || '—'} · ${formatUploadDate(row.createdAt)}`;
+        viewSubtitle.style.display = '';
+      }
+      if (viewDetails) viewDetails.innerHTML = renderViewDetails(row);
+      if (viewEditBtn) viewEditBtn.href = `packing-and-send.html?edit=${encodeURIComponent(row.id)}`;
+      openViewModal();
+    } catch (error) {
+      window.alert(error.message || 'Could not load packing.');
+    }
   }
 
   async function search() {
@@ -138,9 +250,21 @@
   }
 
   resultsBody?.addEventListener('click', (event) => {
-    const btn = event.target.closest('.pwp-delete-btn');
-    if (!btn) return;
-    deletePacking(btn.getAttribute('data-id'), btn.getAttribute('data-picking') || '');
+    const viewBtn = event.target.closest('.pwp-view-btn');
+    if (viewBtn) {
+      viewPacking(viewBtn.getAttribute('data-id'));
+      return;
+    }
+    const deleteBtn = event.target.closest('.pwp-delete-btn');
+    if (deleteBtn) {
+      deletePacking(deleteBtn.getAttribute('data-id'), deleteBtn.getAttribute('data-picking') || '');
+    }
+  });
+
+  document.getElementById('pwpViewCloseX')?.addEventListener('click', closeViewModal);
+  document.getElementById('pwpViewCloseBtn')?.addEventListener('click', closeViewModal);
+  viewModal?.addEventListener('click', (event) => {
+    if (event.target === viewModal) closeViewModal();
   });
 
   document.getElementById('searchBtn')?.addEventListener('click', search);

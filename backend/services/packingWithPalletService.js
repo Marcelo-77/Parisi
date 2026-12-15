@@ -103,6 +103,14 @@ function savePhotoDataUrl(dataUrl, packingId) {
   return `/uploads/packing-photos/${fileName}`;
 }
 
+/** Store photo only for Product. Never store Picking note photos. */
+function shouldPersistPhoto(data) {
+  const kind = String(data?.photoKind || '').trim().toLowerCase();
+  if (kind !== 'product') return false;
+  if (data?.storePhoto === false || data?.storePhoto === 'false') return false;
+  return Boolean(data?.photoDataUrl);
+}
+
 async function ensureTables() {
   await query(`
     CREATE TABLE IF NOT EXISTS ${TABLE} (
@@ -226,7 +234,7 @@ async function create(data, userKey) {
   const items = normalizeItems(data.items);
   const id = crypto.randomUUID();
   let photoPath = null;
-  if (data.photoDataUrl) {
+  if (shouldPersistPhoto(data)) {
     photoPath = savePhotoDataUrl(data.photoDataUrl, id);
   }
 
@@ -291,7 +299,7 @@ async function update(id, data) {
 
   const items = data.items != null ? normalizeItems(data.items) : existing.items;
   let photoPath = existing.photoUrl;
-  if (data.photoDataUrl) {
+  if (shouldPersistPhoto(data)) {
     photoPath = savePhotoDataUrl(data.photoDataUrl, id) || photoPath;
   }
 
