@@ -126,6 +126,19 @@ ${dataRows}
     return map[value] || (value || '—');
   }
 
+  function sectionFromCustomerCode(code) {
+    const raw = String(code == null ? '' : code)
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .trim();
+    if (!raw) return '—';
+    const match = raw.match(/[A-Za-z]/);
+    const first = match ? match[0].toUpperCase() : '';
+    if (first === 'B') return 'Bathware';
+    if (first === 'F') return 'Furniture';
+    if (first === 'D') return 'Doorware';
+    return 'Other';
+  }
+
   function parcelSizeLabel(value) {
     const map = {
       extra_small: 'Extra Small',
@@ -274,6 +287,7 @@ ${dataRows}
           <h4><i class="fas fa-user"></i> Customer</h4>
           <p><strong>Code:</strong> ${escapeHtml(data.customerCode || '—')}</p>
           <p><strong>Name:</strong> ${escapeHtml(data.customerName || '—')}</p>
+          <p><strong>Section:</strong> ${escapeHtml(sectionFromCustomerCode(data.customerCode))}</p>
           <p><strong>Reference:</strong> ${escapeHtml(data.customerReference || '—')}</p>
           <p><strong>SO:</strong> ${escapeHtml(data.soNumber || '—')}</p>
         </div>

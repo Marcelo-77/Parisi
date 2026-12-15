@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="warehouse-styles.css">
   <link rel="stylesheet" href="pesquisa-styles.css">
-  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215savebusy1">
+  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215sizes2">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
@@ -77,9 +77,9 @@
 
         <section class="pwp-card">
           <h2><i class="fas fa-clipboard-list"></i> Picking Details</h2>
-          <div class="pwp-grid">
-            <div class="form-group pwp-picking-with-date">
-              <div>
+          <div class="pwp-details-grid">
+            <div class="form-group pwp-col-picking-date pwp-picking-with-date">
+              <div class="pwp-picking-wrap">
                 <label for="pickingNumber"><i class="fas fa-hashtag"></i> Picking No. *</label>
                 <input type="text" id="pickingNumber" maxlength="40" required>
               </div>
@@ -88,28 +88,28 @@
                 <input type="date" id="uploadDate" class="pwp-date-input" readonly title="Date this packing was uploaded/saved">
               </div>
             </div>
-            <div class="form-group">
+            <div class="form-group pwp-col-code">
               <label for="customerCode"><i class="fas fa-user"></i> Customer Code</label>
               <input type="text" id="customerCode" maxlength="40">
               <p class="pwp-help pwp-customer-name" id="customerNameDisplay" aria-live="polite"></p>
             </div>
-            <div class="form-group">
+            <div class="form-group pwp-col-section">
+              <label for="customerSection"><i class="fas fa-layer-group"></i> Section</label>
+              <input type="text" id="customerSection" readonly tabindex="-1" title="B/b Bathware · F/f Furniture · D/d Doorware · else Other">
+            </div>
+            <div class="form-group pwp-col-ref">
               <label for="customerReference"><i class="fas fa-bookmark"></i> Customer Reference</label>
               <input type="text" id="customerReference" maxlength="80">
             </div>
-            <div class="form-group">
+            <div class="form-group pwp-col-so">
               <label for="soNumber"><i class="fas fa-file-invoice"></i> SO Number</label>
               <input type="text" id="soNumber" maxlength="40">
             </div>
-            <div class="form-group pwp-span-2">
+            <div class="form-group pwp-col-address">
               <label for="deliverToAddress"><i class="fas fa-map-marker-alt"></i> Deliver to (Address)</label>
               <textarea id="deliverToAddress" maxlength="500" placeholder="Address from the picking note"></textarea>
             </div>
-            <div class="form-group pwp-span-3 pwp-freight-row">
-              <div class="pwp-qty-wrap">
-                <label for="packCount"><i class="fas fa-layer-group"></i> Qty *</label>
-                <input type="number" id="packCount" class="pwp-qty-input" min="1" max="40" step="1" value="1" title="Number of dimension rows to fill">
-              </div>
+            <div class="form-group pwp-col-ship pwp-freight-row">
               <div class="pwp-tracking-wrap">
                 <label for="trackingNumber"><i class="fas fa-truck"></i> Tracking Number</label>
                 <input type="text" id="trackingNumber" maxlength="80" placeholder="Fill later if needed">
@@ -128,25 +128,29 @@
                   <option value="others">Others</option>
                 </select>
               </div>
-            </div>
-            <div class="form-group" id="ausPostSizeGroup" hidden>
-              <div class="pwp-aus-size-label-row">
-                <label for="ausPostSize"><i class="fas fa-box-open"></i> Australia Post Size *</label>
-                <label class="pwp-express-check" for="ausPostExpress">
-                  <input type="checkbox" id="ausPostExpress">
-                  <span>Express</span>
-                </label>
+              <div class="pwp-aus-size-wrap" id="ausPostSizeGroup">
+                <div class="pwp-aus-size-label-row">
+                  <label for="ausPostSize"><i class="fas fa-box-open"></i> Aus Post Size *</label>
+                  <label class="pwp-express-check" for="ausPostExpress">
+                    <input type="checkbox" id="ausPostExpress">
+                    <span>Express</span>
+                  </label>
+                </div>
+                <select id="ausPostSize">
+                  <option value="">— Select —</option>
+                  <option value="extra_small">Extra Small</option>
+                  <option value="small">Small</option>
+                  <option value="medium">Medium</option>
+                  <option value="box">Box</option>
+                </select>
               </div>
-              <select id="ausPostSize">
-                <option value="">— Select size —</option>
-                <option value="extra_small">Extra Small</option>
-                <option value="small">Small</option>
-                <option value="medium">Medium</option>
-                <option value="box">Box</option>
-              </select>
-              <p class="pwp-help" id="ausPostSizeHelp">Box needs dimensions. Extra Small, Small and Medium do not.</p>
+              <div class="pwp-qty-wrap">
+                <label for="packCount"><i class="fas fa-layer-group"></i> Qty *</label>
+                <input type="number" id="packCount" class="pwp-qty-input" min="1" max="40" step="1" value="1" title="Number of dimension rows to fill">
+              </div>
             </div>
-            <div class="form-group pwp-span-3">
+            <p class="pwp-help pwp-col-ship-help" id="ausPostSizeHelp" hidden>Box needs dimensions. Extra Small, Small and Medium do not.</p>
+            <div class="form-group pwp-col-notes">
               <label for="notes"><i class="fas fa-sticky-note"></i> Notes</label>
               <textarea id="notes" maxlength="1000"></textarea>
             </div>
@@ -171,6 +175,6 @@
     </main>
   </div>
 
-  <script src="packing-and-send-script.js?v=20261215savebusy1"></script>
+  <script src="packing-and-send-script.js?v=20261215bathware5"></script>
 </body>
 </html>
