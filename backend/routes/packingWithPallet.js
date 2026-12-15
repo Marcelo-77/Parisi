@@ -79,6 +79,26 @@ router.get(
 );
 
 router.get(
+  '/:id/photo',
+  [param('id').isUUID()],
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      const photo = await packingWithPalletService.getPhoto(req.params.id);
+      if (!photo?.buffer?.length) {
+        return res.status(404).type('text/plain').send('Photo not found');
+      }
+      res.setHeader('Content-Type', photo.mimeType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      return res.send(photo.buffer);
+    } catch (error) {
+      console.error('Error loading packing photo:', error);
+      return res.status(500).type('text/plain').send('Error loading photo');
+    }
+  }
+);
+
+router.get(
   '/:id',
   [param('id').isUUID()],
   handleValidationErrors,
