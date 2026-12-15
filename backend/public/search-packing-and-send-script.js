@@ -70,7 +70,7 @@
       <tr class="item-data-row mobile-result-row">
         <td data-label="Upload Date">${escapeHtml(formatUploadDate(row.createdAt))}</td>
         <td data-label="Picking No."><strong>${escapeHtml(row.pickingNumber || '—')}</strong></td>
-        <td data-label="Customer">${escapeHtml(row.customerCode || '—')}</td>
+        <td data-label="Customer">${escapeHtml(row.customerCode || '—')}${row.customerName ? `<div class="pwp-result-customer-name">${escapeHtml(row.customerName)}</div>` : ''}</td>
         <td data-label="SO">${escapeHtml(row.soNumber || '—')}</td>
         <td data-label="Address">${escapeHtml(row.deliverToAddress || '—')}</td>
         <td data-label="Type">${escapeHtml(row.packType || '—')}</td>
@@ -156,6 +156,7 @@
         <div class="detail-section">
           <h4><i class="fas fa-user"></i> Customer</h4>
           <p><strong>Code:</strong> ${escapeHtml(data.customerCode || '—')}</p>
+          <p><strong>Name:</strong> ${escapeHtml(data.customerName || '—')}</p>
           <p><strong>Reference:</strong> ${escapeHtml(data.customerReference || '—')}</p>
           <p><strong>SO:</strong> ${escapeHtml(data.soNumber || '—')}</p>
         </div>
