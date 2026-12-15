@@ -45,6 +45,7 @@
       'Freight',
       'Transport',
       'Aus Post Size',
+      'Express',
       'Notes',
       'Created By'
     ];
@@ -56,6 +57,7 @@
       const freight = row.freightAmount != null && Number.isFinite(Number(row.freightAmount))
         ? Number(row.freightAmount)
         : null;
+      const isExpress = Boolean(row.express) && row.transport === 'australia_post';
       const cells = [
         formatUploadDate(row.createdAt),
         row.pickingNumber || '',
@@ -69,6 +71,7 @@
         freight != null ? freight.toFixed(2) : '',
         transportLabel(row.transport),
         parcelSizeLabel(row.parcelSize),
+        isExpress ? 'Yes' : '',
         row.notes || '',
         row.createdByName || row.createdBy || ''
       ].map((value) => `<Cell><Data ss:Type="String">${escapeXml(value)}</Data></Cell>`).join('');
@@ -169,8 +172,14 @@ ${dataRows}
 
   function renderRow(row) {
     const freight = row.freightAmount != null ? Number(row.freightAmount).toFixed(2) : '—';
+    const isExpress = Boolean(row.express) && row.transport === 'australia_post';
+    const expressClass = isExpress ? ' pwp-row-express' : '';
+    const transportExtra = [
+      row.parcelSize ? `<div class="pwp-result-customer-name">${escapeHtml(parcelSizeLabel(row.parcelSize))}</div>` : '',
+      isExpress ? '<div class="pwp-result-customer-name">Express</div>' : ''
+    ].join('');
     return `
-      <tr class="item-data-row mobile-result-row">
+      <tr class="item-data-row mobile-result-row${expressClass}">
         <td data-label="Upload Date">${escapeHtml(formatUploadDate(row.createdAt))}</td>
         <td data-label="Picking No."><strong>${escapeHtml(row.pickingNumber || '—')}</strong></td>
         <td data-label="Customer">${escapeHtml(row.customerCode || '—')}${row.customerName ? `<div class="pwp-result-customer-name">${escapeHtml(row.customerName)}</div>` : ''}</td>
@@ -180,9 +189,9 @@ ${dataRows}
         <td data-label="Qty">${escapeHtml(row.packCount || '—')}</td>
         <td data-label="Tracking">${escapeHtml(row.trackingNumber || '—')}</td>
         <td data-label="Freight">${escapeHtml(freight)}</td>
-        <td data-label="Transport">${escapeHtml(transportLabel(row.transport))}${row.parcelSize ? `<div class="pwp-result-customer-name">${escapeHtml(parcelSizeLabel(row.parcelSize))}</div>` : ''}</td>
+        <td data-label="Transport">${escapeHtml(transportLabel(row.transport))}${transportExtra}</td>
       </tr>
-      <tr class="item-actions-row" data-packing-id="${escapeHtml(row.id)}">
+      <tr class="item-actions-row${expressClass}" data-packing-id="${escapeHtml(row.id)}">
         <td colspan="10" class="action-buttons-cell td-actions">
           <div class="action-buttons">
             <button type="button" class="btn-action view pwp-view-btn" data-id="${escapeHtml(row.id)}" title="View details">
@@ -278,6 +287,7 @@ ${dataRows}
           <p><strong>Freight:</strong> ${escapeHtml(freight)}</p>
           <p><strong>Transport:</strong> ${escapeHtml(transportLabel(data.transport))}</p>
           <p><strong>Aus Post Size:</strong> ${escapeHtml(parcelSizeLabel(data.parcelSize) || '—')}</p>
+          <p><strong>Express:</strong> ${escapeHtml(Boolean(data.express) && data.transport === 'australia_post' ? 'Yes' : '—')}</p>
         </div>
         <div class="detail-section">
           <h4><i class="fas fa-sticky-note"></i> Notes</h4>

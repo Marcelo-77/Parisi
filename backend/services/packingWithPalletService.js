@@ -44,6 +44,7 @@ function mapHeader(row) {
     freightAmount: row.freight_amount != null ? Number(row.freight_amount) : null,
     transport: row.transport,
     parcelSize: row.parcel_size || null,
+    express: row.express_post === true || row.express_post === 't',
     notes: row.notes,
     createdBy: row.created_by || null,
     createdByName: resolveCreatedByName(row),
@@ -98,6 +99,12 @@ function normalizeParcelSize(value) {
 
 function parcelSizeNeedsDimensions(size) {
   return normalizeParcelSize(size) === 'box';
+}
+
+function parseBooleanFlag(value) {
+  if (value === true || value === 1) return true;
+  const raw = String(value == null ? '' : value).trim().toLowerCase();
+  return raw === 'true' || raw === '1' || raw === 'yes' || raw === 'on';
 }
 
 function parseNumber(value) {
@@ -225,12 +232,16 @@ async function ensureTables() {
     ALTER TABLE ${TABLE}
     ADD COLUMN IF NOT EXISTS photo_mime VARCHAR(40)
   `);
+  await query(`
+    ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS express_post BOOLEAN NOT NULL DEFAULT FALSE
+  `);
 }
 
 const HEADER_SELECT = `
   p.id, p.picking_number, p.customer_code, p.customer_reference, p.so_number,
   p.deliver_to_address, p.pack_type, p.pack_count, p.photo_path,
-  p.tracking_number, p.freight_amount, p.transport, p.parcel_size, p.notes,
+  p.tracking_number, p.freight_amount, p.transport, p.parcel_size, p.express_post, p.notes,
   p.created_by, p.created_at, p.updated_at,
   (p.photo_data IS NOT NULL OR (p.photo_path IS NOT NULL AND BTRIM(p.photo_path) <> '')) AS has_photo,
   c.cust_nm_customer AS customer_name,
@@ -362,6 +373,7 @@ async function create(data, userKey) {
   if (transport === 'australia_post' && !parcelSize) {
     throw new Error('Australia Post size is required (Extra Small, Small, Medium or Box).');
   }
+  const expressPost = transport === 'australia_post' ? parseBooleanFlag(data.express) : false;
 
   let packType = normalizePackType(data.packType);
   if (transport === 'australia_post') packType = 'box';
@@ -401,8 +413,8 @@ async function create(data, userKey) {
       `INSERT INTO ${TABLE} (
         id, picking_number, customer_code, customer_reference, so_number,
         deliver_to_address, pack_type, pack_count, photo_path, photo_data, photo_mime,
-        tracking_number, freight_amount, transport, parcel_size, notes, created_by
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+        tracking_number, freight_amount, transport, parcel_size, express_post, notes, created_by
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
       [
         id,
         pickingNumber,
@@ -419,6 +431,7 @@ async function create(data, userKey) {
         parseNumber(data.freightAmount),
         transport,
         parcelSize,
+        expressPost,
         data.notes ? String(data.notes).trim() : null,
         userKey || null
       ]
@@ -461,6 +474,9 @@ async function update(id, data) {
   if (transport === 'australia_post' && !parcelSize) {
     throw new Error('Australia Post size is required (Extra Small, Small, Medium or Box).');
   }
+  const expressPost = transport === 'australia_post'
+    ? (data.express != null ? parseBooleanFlag(data.express) : Boolean(existing.express))
+    : false;
 
   let packType = data.packType != null ? normalizePackType(data.packType) : existing.packType;
   if (transport === 'australia_post') packType = 'box';
@@ -525,6 +541,7 @@ async function update(id, data) {
            transport = $12,
            parcel_size = $13,
            notes = $14,
+           express_post = $18,
            updated_at = NOW()
        WHERE id = $1`,
       [
@@ -560,7 +577,8 @@ async function update(id, data) {
           : existing.notes,
         replacePhoto,
         replacePhoto ? photoData : null,
-        replacePhoto ? photoMime : null
+        replacePhoto ? photoMime : null,
+        expressPost
       ]
     );
 

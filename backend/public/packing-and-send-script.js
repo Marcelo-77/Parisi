@@ -113,6 +113,15 @@
     return ausPostNeedsDimensions();
   }
 
+  function isAusPostExpress() {
+    return Boolean(document.getElementById('ausPostExpress')?.checked);
+  }
+
+  function setAusPostExpress(checked) {
+    const el = document.getElementById('ausPostExpress');
+    if (el) el.checked = Boolean(checked);
+  }
+
   function refreshTransportUi() {
     const ausGroup = document.getElementById('ausPostSizeGroup');
     const dimsSection = document.getElementById('dimensionsSection');
@@ -121,6 +130,7 @@
     if (ausGroup) ausGroup.hidden = !isAus;
     if (!isAus) {
       setField('ausPostSize', '');
+      setAusPostExpress(false);
       if (dimsSection) dimsSection.hidden = false;
       if (help) {
         help.textContent = 'Qty above creates the rows. On each row choose Pallet, Skid or Box and enter dimensions/weight.';
@@ -314,6 +324,7 @@
     setField('packCount', '1');
     setField('transport', '');
     setField('ausPostSize', '');
+    setAusPostExpress(false);
     setField('uploadDate', todayLocalIsoDate());
     setCustomerNameDisplay('');
     setPhotoKind('picking_note');
@@ -335,6 +346,7 @@
     setField('freightAmount', data.freightAmount != null ? String(data.freightAmount) : '');
     setField('transport', data.transport || '');
     setField('ausPostSize', data.parcelSize || '');
+    setAusPostExpress(Boolean(data.express) && String(data.transport || '') === 'australia_post');
     setField('notes', data.notes);
     setField('uploadDate', toDateInputValue(data.createdAt));
     if (data.customerName) {
@@ -645,6 +657,7 @@
       freightAmount: fieldValue('freightAmount'),
       transport,
       parcelSize: parcelSize || null,
+      express: transport === 'australia_post' ? isAusPostExpress() : false,
       notes: fieldValue('notes'),
       photoKind,
       storePhoto,
