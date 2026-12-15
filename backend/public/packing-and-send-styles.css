@@ -61,6 +61,9 @@ body.search-packing-page .pwp-unit-totals {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
 }
 body.search-packing-page .pwp-unit-chip {
   display: inline-flex;
