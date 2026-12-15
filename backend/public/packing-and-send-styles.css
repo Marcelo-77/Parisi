@@ -560,11 +560,11 @@ body.search-packing-page #pwpViewDetails .pwp-view-photo-img {
   .pwp-item-row {
     grid-template-columns: 1fr 1fr;
   }
-  .pwp-item-row .item-type {
+  .pwp-item-row > :first-child,
+  .pwp-item-row .btn-icon {
     grid-column: 1 / -1;
   }
   .pwp-item-row .btn-icon {
-    grid-column: 1 / -1;
     width: 100%;
   }
   .pwp-span-2, .pwp-span-3 { grid-column: auto; }
