@@ -291,9 +291,10 @@ const HEADER_FROM = `
     SELECT
       packing_id,
       COUNT(*)::int AS item_total,
-      COUNT(*) FILTER (WHERE label ~* '\\bpallet\\b')::int AS pallet_count,
-      COUNT(*) FILTER (WHERE label ~* '\\bskid\\b')::int AS skid_count,
-      COUNT(*) FILTER (WHERE label ~* '\\bbox\\b')::int AS box_count
+      -- Postgres ~* uses POSIX regex: \\b is NOT a word boundary (use ^ / \\y).
+      COUNT(*) FILTER (WHERE label ~* '^[[:space:]]*pallet([[:space:]]|$)')::int AS pallet_count,
+      COUNT(*) FILTER (WHERE label ~* '^[[:space:]]*skid([[:space:]]|$)')::int AS skid_count,
+      COUNT(*) FILTER (WHERE label ~* '^[[:space:]]*box([[:space:]]|$)')::int AS box_count
     FROM ${ITEM_TABLE}
     GROUP BY packing_id
   ) ic ON ic.packing_id = p.id
