@@ -23,20 +23,34 @@ body.search-packing-page .pwp-table tbody tr.pwp-row-express:hover,
 body.search-packing-page .pwp-table tbody tr.pwp-row-express.item-data-row:hover {
   background: #fff3cc !important;
 }
+.pwp-aus-size-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.pwp-aus-size-label-row > label[for="ausPostSize"] {
+  margin-bottom: 0;
+}
 .pwp-express-check {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  font-weight: 650;
-  color: #334155;
-  font-size: 0.9rem;
+  gap: 5px;
+  margin: 0;
+  font-weight: 600;
+  color: #64748b;
+  font-size: 0.78rem;
+  line-height: 1;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .pwp-express-check input {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
+  margin: 0;
   accent-color: #ca8a04;
 }
 .pwp-card {
