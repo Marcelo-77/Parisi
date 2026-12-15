@@ -35,17 +35,63 @@ body.pwp-saving .container {
   pointer-events: none;
   user-select: none;
 }
+body.search-packing-page .results-container {
+  overflow: visible;
+}
+body.search-packing-page .pwp-results-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
 body.search-packing-page .pwp-results-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 10px;
+  margin: 0;
 }
 body.search-packing-page .pwp-result-count {
   color: #64748b;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   line-height: 1.35;
+}
+body.search-packing-page .pwp-unit-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+body.search-packing-page .pwp-unit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.2;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+}
+body.search-packing-page .pwp-unit-chip strong {
+  font-size: 1rem;
+}
+body.search-packing-page .pwp-unit-chip--pallet {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+body.search-packing-page .pwp-unit-chip--skid {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #15803d;
+}
+body.search-packing-page .pwp-unit-chip--box {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
 }
 
 /* Search Packing: use full Search Product-style width */

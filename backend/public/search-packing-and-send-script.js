@@ -348,15 +348,23 @@ ${dataRows}
   }
 
   function setResultCount(rows) {
-    if (!resultCount) return;
+    const countEl = document.getElementById('resultCount');
+    const totalsEl = document.getElementById('pwpUnitTotals');
     const list = Array.isArray(rows) ? rows : [];
+    if (countEl) countEl.textContent = `(${list.length})`;
+    if (!totalsEl) return;
     if (!list.length) {
-      resultCount.textContent = '(0)';
+      totalsEl.hidden = true;
+      totalsEl.innerHTML = '';
       return;
     }
     const sums = sumUnitCounts(list);
-    resultCount.textContent =
-      `(${list.length}) · Pallets ${sums.pallets} · Skids ${sums.skids} · Boxes ${sums.boxes}`;
+    totalsEl.hidden = false;
+    totalsEl.innerHTML = `
+      <span class="pwp-unit-chip pwp-unit-chip--pallet"><strong>${sums.pallets}</strong> Pallets</span>
+      <span class="pwp-unit-chip pwp-unit-chip--skid"><strong>${sums.skids}</strong> Skids</span>
+      <span class="pwp-unit-chip pwp-unit-chip--box"><strong>${sums.boxes}</strong> Boxes</span>
+    `;
   }
 
   async function search() {
@@ -419,7 +427,9 @@ ${dataRows}
     setDefaultUploadDate();
     lastSearchResults = [];
     resultsBody.innerHTML = emptyRow('Use Search to load records.');
-    resultCount.textContent = '';
+    setResultCount([]);
+    const countEl = document.getElementById('resultCount');
+    if (countEl) countEl.textContent = '';
   }
 
   resultsBody?.addEventListener('click', (event) => {
