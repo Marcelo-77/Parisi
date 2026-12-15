@@ -28,8 +28,28 @@ function publicPhotoUrl(id) {
   return `/api/packing-and-send/${id}/photo`;
 }
 
+function resolveUnitCounts(row) {
+  const itemTotal = row.item_total != null ? Number(row.item_total) : 0;
+  if (itemTotal > 0) {
+    return {
+      palletCount: Number(row.pallet_count) || 0,
+      skidCount: Number(row.skid_count) || 0,
+      boxCount: Number(row.box_count) || 0
+    };
+  }
+  // No dimension rows (e.g. Aus Post XS/S/M): fall back to header pack_type × pack_count.
+  const qty = Math.max(0, Number(row.pack_count) || 0);
+  const type = String(row.pack_type || '').trim().toLowerCase();
+  return {
+    palletCount: type === 'pallet' ? qty : 0,
+    skidCount: type === 'skid' ? qty : 0,
+    boxCount: type === 'box' ? qty : 0
+  };
+}
+
 function mapHeader(row) {
   if (!row) return null;
+  const units = resolveUnitCounts(row);
   return {
     id: row.id,
     pickingNumber: row.picking_number,
@@ -40,6 +60,9 @@ function mapHeader(row) {
     deliverToAddress: row.deliver_to_address,
     packType: row.pack_type,
     packCount: row.pack_count != null ? Number(row.pack_count) : null,
+    palletCount: units.palletCount,
+    skidCount: units.skidCount,
+    boxCount: units.boxCount,
     photoUrl: hasStoredPhoto(row) ? publicPhotoUrl(row.id) : null,
     trackingNumber: row.tracking_number,
     freightAmount: row.freight_amount != null ? Number(row.freight_amount) : null,
@@ -246,7 +269,11 @@ const HEADER_SELECT = `
   p.created_by, p.created_at, p.updated_at,
   (p.photo_data IS NOT NULL OR (p.photo_path IS NOT NULL AND BTRIM(p.photo_path) <> '')) AS has_photo,
   c.cust_nm_customer AS customer_name,
-  COALESCE(NULLIF(BTRIM(f.nome), ''), NULLIF(BTRIM(f.email), '')) AS created_by_name
+  COALESCE(NULLIF(BTRIM(f.nome), ''), NULLIF(BTRIM(f.email), '')) AS created_by_name,
+  COALESCE(ic.item_total, 0) AS item_total,
+  COALESCE(ic.pallet_count, 0) AS pallet_count,
+  COALESCE(ic.skid_count, 0) AS skid_count,
+  COALESCE(ic.box_count, 0) AS box_count
 `;
 
 const HEADER_FROM = `
@@ -260,6 +287,16 @@ const HEADER_FROM = `
    AND TRIM(p.created_by) <> ''
    AND LOWER(TRIM(p.created_by)) <> 'root'
    AND f.id::text = TRIM(p.created_by)
+  LEFT JOIN (
+    SELECT
+      packing_id,
+      COUNT(*)::int AS item_total,
+      COUNT(*) FILTER (WHERE label ~* '\\bpallet\\b')::int AS pallet_count,
+      COUNT(*) FILTER (WHERE label ~* '\\bskid\\b')::int AS skid_count,
+      COUNT(*) FILTER (WHERE label ~* '\\bbox\\b')::int AS box_count
+    FROM ${ITEM_TABLE}
+    GROUP BY packing_id
+  ) ic ON ic.packing_id = p.id
 `;
 
 async function list(filters = {}) {
