@@ -8,6 +8,7 @@ const ITEM_TABLE = 'packing_with_pallet_item';
 const PHOTO_DIR = path.join(__dirname, '..', 'uploads', 'packing-photos');
 const PACK_TYPES = new Set(['box', 'pallet', 'skid']);
 const TRANSPORTS = new Set(['allied', 'australia_post', 'fastway', 'others']);
+const AUS_POST_SIZES = new Set(['extra_small', 'small', 'medium', 'box']);
 
 function ensurePhotoDir() {
   if (!fs.existsSync(PHOTO_DIR)) {
@@ -31,6 +32,7 @@ function mapHeader(row) {
     trackingNumber: row.tracking_number,
     freightAmount: row.freight_amount != null ? Number(row.freight_amount) : null,
     transport: row.transport,
+    parcelSize: row.parcel_size || null,
     notes: row.notes,
     createdBy: row.created_by,
     createdAt: row.created_at,
@@ -63,6 +65,17 @@ function normalizeTransport(value) {
   const transport = String(value).trim().toLowerCase().replace(/\s+/g, '_');
   if (transport === 'australia-post' || transport === 'australiapost') return 'australia_post';
   return TRANSPORTS.has(transport) ? transport : null;
+}
+
+function normalizeParcelSize(value) {
+  if (value == null || String(value).trim() === '') return null;
+  const size = String(value).trim().toLowerCase().replace(/\s+/g, '_');
+  if (size === 'extrasmall' || size === 'xs') return 'extra_small';
+  return AUS_POST_SIZES.has(size) ? size : null;
+}
+
+function parcelSizeNeedsDimensions(size) {
+  return normalizeParcelSize(size) === 'box';
 }
 
 function parseNumber(value) {
@@ -161,6 +174,10 @@ async function ensureTables() {
     ALTER TABLE ${TABLE}
     ADD COLUMN IF NOT EXISTS freight_amount NUMERIC(12,2)
   `);
+  await query(`
+    ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS parcel_size VARCHAR(20)
+  `);
 }
 
 async function list(filters = {}) {
@@ -242,10 +259,22 @@ async function create(data, userKey) {
   const pickingNumber = String(data.pickingNumber || '').trim().substring(0, 40);
   if (!pickingNumber) throw new Error('Picking number is required.');
 
-  const packType = normalizePackType(data.packType);
+  const transport = normalizeTransport(data.transport);
+  const parcelSize = transport === 'australia_post' ? normalizeParcelSize(data.parcelSize) : null;
+  if (transport === 'australia_post' && !parcelSize) {
+    throw new Error('Australia Post size is required (Extra Small, Small, Medium or Box).');
+  }
+
+  let packType = normalizePackType(data.packType);
+  if (transport === 'australia_post') packType = 'box';
   if (!packType) throw new Error('Pack type must be box, pallet or skid.');
 
-  const items = normalizeItems(data.items);
+  const needsDims = !(transport === 'australia_post' && parcelSize && !parcelSizeNeedsDimensions(parcelSize));
+  const items = needsDims ? normalizeItems(data.items) : [];
+  if (needsDims && !items.length) {
+    throw new Error('At least one dimension row is required.');
+  }
+
   const id = crypto.randomUUID();
   let photoPath = null;
   if (shouldPersistPhoto(data)) {
@@ -263,8 +292,8 @@ async function create(data, userKey) {
       `INSERT INTO ${TABLE} (
         id, picking_number, customer_code, customer_reference, so_number,
         deliver_to_address, pack_type, pack_count, photo_path,
-        tracking_number, freight_amount, transport, notes, created_by
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+        tracking_number, freight_amount, transport, parcel_size, notes, created_by
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [
         id,
         pickingNumber,
@@ -277,7 +306,8 @@ async function create(data, userKey) {
         photoPath,
         data.trackingNumber ? String(data.trackingNumber).trim().substring(0, 80) : null,
         parseNumber(data.freightAmount),
-        normalizeTransport(data.transport),
+        transport,
+        parcelSize,
         data.notes ? String(data.notes).trim() : null,
         userKey || null
       ]
@@ -308,10 +338,36 @@ async function update(id, data) {
   const existing = await getById(id);
   if (!existing) throw new Error('Packing record not found.');
 
-  const packType = data.packType != null ? normalizePackType(data.packType) : existing.packType;
+  const transport = data.transport != null
+    ? normalizeTransport(data.transport)
+    : existing.transport;
+  let parcelSize = existing.parcelSize || null;
+  if (data.parcelSize != null || data.transport != null) {
+    parcelSize = transport === 'australia_post'
+      ? normalizeParcelSize(data.parcelSize != null ? data.parcelSize : existing.parcelSize)
+      : null;
+  }
+  if (transport === 'australia_post' && !parcelSize) {
+    throw new Error('Australia Post size is required (Extra Small, Small, Medium or Box).');
+  }
+
+  let packType = data.packType != null ? normalizePackType(data.packType) : existing.packType;
+  if (transport === 'australia_post') packType = 'box';
   if (!packType) throw new Error('Pack type must be box, pallet or skid.');
 
-  const items = data.items != null ? normalizeItems(data.items) : existing.items;
+  const needsDims = !(transport === 'australia_post' && parcelSize && !parcelSizeNeedsDimensions(parcelSize));
+  let items;
+  if (data.items != null) {
+    items = needsDims ? normalizeItems(data.items) : [];
+  } else if (!needsDims) {
+    items = [];
+  } else {
+    items = existing.items || [];
+  }
+  if (needsDims && data.items != null && !items.length) {
+    throw new Error('At least one dimension row is required.');
+  }
+
   let photoPath = existing.photoUrl;
   if (shouldPersistPhoto(data)) {
     photoPath = savePhotoDataUrl(data.photoDataUrl, id) || photoPath;
@@ -337,7 +393,8 @@ async function update(id, data) {
            tracking_number = $10,
            freight_amount = $11,
            transport = $12,
-           notes = $13,
+           parcel_size = $13,
+           notes = $14,
            updated_at = NOW()
        WHERE id = $1`,
       [
@@ -366,16 +423,15 @@ async function update(id, data) {
         data.freightAmount != null
           ? parseNumber(data.freightAmount)
           : existing.freightAmount,
-        data.transport != null
-          ? normalizeTransport(data.transport)
-          : existing.transport,
+        transport,
+        parcelSize,
         data.notes != null
           ? (String(data.notes).trim() || null)
           : existing.notes
       ]
     );
 
-    if (data.items != null) {
+    if (data.items != null || !needsDims) {
       await client.query(`DELETE FROM ${ITEM_TABLE} WHERE packing_id = $1`, [id]);
       for (const item of items) {
         await client.query(
@@ -428,5 +484,6 @@ module.exports = {
   update,
   remove,
   PACK_TYPES: Array.from(PACK_TYPES),
-  TRANSPORTS: Array.from(TRANSPORTS)
+  TRANSPORTS: Array.from(TRANSPORTS),
+  AUS_POST_SIZES: Array.from(AUS_POST_SIZES)
 };

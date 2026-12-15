@@ -7,6 +7,7 @@
   const viewTitle = document.getElementById('pwpViewTitle');
   const viewSubtitle = document.getElementById('pwpViewSubtitle');
   const viewEditBtn = document.getElementById('pwpViewEditBtn');
+  let lastSearchResults = [];
 
   function escapeHtml(value) {
     return String(value == null ? '' : value)
@@ -14,6 +15,96 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function escapeXml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatExportFileDate(date) {
+    const d = date instanceof Date ? date : new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
+  }
+
+  function buildPackingExcelXml(list) {
+    const headers = [
+      'Upload Date',
+      'Picking No.',
+      'Customer Code',
+      'Customer Name',
+      'SO',
+      'Address',
+      'Type',
+      'Qty',
+      'Tracking',
+      'Freight',
+      'Transport',
+      'Aus Post Size',
+      'Notes'
+    ];
+    const headerRow = headers.map((header) =>
+      `<Cell><Data ss:Type="String">${escapeXml(header)}</Data></Cell>`
+    ).join('');
+
+    const dataRows = list.map((row) => {
+      const freight = row.freightAmount != null && Number.isFinite(Number(row.freightAmount))
+        ? Number(row.freightAmount)
+        : null;
+      const cells = [
+        formatUploadDate(row.createdAt),
+        row.pickingNumber || '',
+        row.customerCode || '',
+        row.customerName || '',
+        row.soNumber || '',
+        row.deliverToAddress || '',
+        row.packType || '',
+        row.packCount != null ? String(row.packCount) : '',
+        row.trackingNumber || '',
+        freight != null ? freight.toFixed(2) : '',
+        transportLabel(row.transport),
+        parcelSizeLabel(row.parcelSize),
+        row.notes || ''
+      ].map((value) => `<Cell><Data ss:Type="String">${escapeXml(value)}</Data></Cell>`).join('');
+      return `<Row>${cells}</Row>`;
+    }).join('');
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Worksheet ss:Name="Packing">
+<Table ss:ExpandedColumnCount="${headers.length}" ss:ExpandedRowCount="${list.length + 1}">
+<Row>${headerRow}</Row>
+${dataRows}
+</Table>
+</Worksheet>
+</Workbook>`;
+  }
+
+  function downloadPackingExcel(list) {
+    if (!list.length) {
+      window.alert('No packing records to export. Run Search first.');
+      return;
+    }
+    const xml = buildPackingExcelXml(list);
+    const blob = new Blob(['\ufeff', xml], {
+      type: 'application/vnd.ms-excel;charset=utf-8;'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `packing-and-send-search-${formatExportFileDate(new Date())}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   }
 
   function fieldValue(id) {
@@ -28,6 +119,16 @@
       others: 'Others'
     };
     return map[value] || (value || '—');
+  }
+
+  function parcelSizeLabel(value) {
+    const map = {
+      extra_small: 'Extra Small',
+      small: 'Small',
+      medium: 'Medium',
+      box: 'Box'
+    };
+    return map[value] || '';
   }
 
   function formatUploadDate(value) {
@@ -77,7 +178,7 @@
         <td data-label="Qty">${escapeHtml(row.packCount || '—')}</td>
         <td data-label="Tracking">${escapeHtml(row.trackingNumber || '—')}</td>
         <td data-label="Freight">${escapeHtml(freight)}</td>
-        <td data-label="Transport">${escapeHtml(transportLabel(row.transport))}</td>
+        <td data-label="Transport">${escapeHtml(transportLabel(row.transport))}${row.parcelSize ? `<div class="pwp-result-customer-name">${escapeHtml(parcelSizeLabel(row.parcelSize))}</div>` : ''}</td>
       </tr>
       <tr class="item-actions-row" data-packing-id="${escapeHtml(row.id)}">
         <td colspan="10" class="action-buttons-cell td-actions">
@@ -169,6 +270,7 @@
           <p><strong>Tracking:</strong> ${escapeHtml(data.trackingNumber || '—')}</p>
           <p><strong>Freight:</strong> ${escapeHtml(freight)}</p>
           <p><strong>Transport:</strong> ${escapeHtml(transportLabel(data.transport))}</p>
+          <p><strong>Aus Post Size:</strong> ${escapeHtml(parcelSizeLabel(data.parcelSize) || '—')}</p>
         </div>
         <div class="detail-section">
           <h4><i class="fas fa-sticky-note"></i> Notes</h4>
@@ -211,6 +313,7 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) throw new Error(data.error || 'Search failed');
       const rows = Array.isArray(data.data) ? data.data : [];
+      lastSearchResults = rows;
       if (!rows.length) {
         resultsBody.innerHTML = emptyRow('No packing records found.');
         resultCount.textContent = '(0)';
@@ -219,6 +322,7 @@
       resultsBody.innerHTML = rows.map(renderRow).join('');
       resultCount.textContent = `(${rows.length})`;
     } catch (error) {
+      lastSearchResults = [];
       resultsBody.innerHTML = emptyRow(error.message || 'Search failed');
       resultCount.textContent = '(0)';
     }
@@ -241,11 +345,26 @@
     }
   }
 
+  function todayLocalIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function setDefaultUploadDate() {
+    const el = document.getElementById('filterUploadDate');
+    if (el) el.value = todayLocalIsoDate();
+  }
+
   function clearFilters() {
-    ['filterPicking', 'filterCustomer', 'filterSo', 'filterType', 'filterTracking', 'filterUploadDate'].forEach((id) => {
+    ['filterPicking', 'filterCustomer', 'filterSo', 'filterType', 'filterTracking'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
+    setDefaultUploadDate();
+    lastSearchResults = [];
     resultsBody.innerHTML = emptyRow('Use Search to load records.');
     resultCount.textContent = '';
   }
@@ -270,4 +389,9 @@
 
   document.getElementById('searchBtn')?.addEventListener('click', search);
   document.getElementById('clearBtn')?.addEventListener('click', clearFilters);
+  document.getElementById('downloadPackingExcel')?.addEventListener('click', () => {
+    downloadPackingExcel(lastSearchResults);
+  });
+
+  setDefaultUploadDate();
 })();
