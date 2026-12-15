@@ -282,12 +282,13 @@
     });
   }
 
-  function syncRowsFromQty() {
-    const count = desiredRowCount();
+  function syncRowsFromQty(options = {}) {
+    const reset = Boolean(options && options.reset);
+    const count = reset ? 1 : desiredRowCount();
     const countEl = document.getElementById('packCount');
     if (countEl) countEl.value = String(count);
-    const existing = readItems();
-    itemsContainer.innerHTML = '';
+    const existing = reset ? [] : readItems();
+    if (itemsContainer) itemsContainer.innerHTML = '';
     for (let i = 0; i < count; i += 1) {
       addItemRow(existing[i] || { unitType: existing[i - 1]?.unitType || 'pallet' }, i);
     }
@@ -395,7 +396,8 @@
     setPhotoKind('picking_note');
     setPhoto(null);
     setOcrStatus('');
-    syncRowsFromQty();
+    // New/Cancel must wipe pallet/skid/box rows (dims + type), not keep the previous first row.
+    syncRowsFromQty({ reset: true });
     refreshTransportUi();
     document.getElementById('pwpPageTitle').textContent = 'Packing and Send';
   }
