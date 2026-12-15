@@ -11,11 +11,43 @@
   const readPhotoBtn = document.getElementById('readPhotoBtn');
   const skipOcrBtn = document.getElementById('skipOcrBtn');
   const customerNameDisplay = document.getElementById('customerNameDisplay');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveOverlay = document.getElementById('pwpSaveOverlay');
   let photoDataUrl = null;
   let ocrRunId = 0;
   let ocrBusy = false;
   let ocrAbort = null;
   let customerLookupToken = 0;
+  let saveBusy = false;
+
+  function setSaveBusy(busy) {
+    saveBusy = Boolean(busy);
+    document.body.classList.toggle('pwp-saving', saveBusy);
+    if (saveOverlay) {
+      saveOverlay.hidden = !saveBusy;
+      saveOverlay.setAttribute('aria-hidden', saveBusy ? 'false' : 'true');
+    }
+    if (saveBtn) {
+      saveBtn.disabled = saveBusy;
+      saveBtn.innerHTML = saveBusy
+        ? '<i class="fas fa-spinner fa-spin"></i> Saving...'
+        : '<i class="fas fa-save"></i> Save';
+    }
+    if (form) {
+      form.querySelectorAll('input, select, textarea, button').forEach((el) => {
+        if (el === saveBtn) return;
+        if (saveBusy) {
+          if (!el.dataset.pwpPrevDisabled) {
+            el.dataset.pwpPrevDisabled = el.disabled ? '1' : '0';
+          }
+          el.disabled = true;
+        } else if (el.dataset.pwpPrevDisabled != null) {
+          el.disabled = el.dataset.pwpPrevDisabled === '1';
+          delete el.dataset.pwpPrevDisabled;
+        }
+      });
+    }
+  }
 
   function selectedPhotoKind() {
     return document.querySelector('input[name="photoKind"]:checked')?.value || 'picking_note';
@@ -676,6 +708,7 @@
 
   async function save(event) {
     event.preventDefault();
+    if (saveBusy) return;
     const payload = readPayload();
     if (!payload.pickingNumber) {
       window.alert('Picking number is required.');
@@ -703,6 +736,7 @@
     const url = id ? `${API}/${encodeURIComponent(id)}` : API;
     const method = id ? 'PATCH' : 'POST';
 
+    setSaveBusy(true);
     try {
       // Never keep a picking-note image around during save.
       if (payload.photoKind !== 'product') {
@@ -722,6 +756,8 @@
       window.alert(id ? 'Packing updated.' : 'Packing saved.');
     } catch (error) {
       window.alert(error.message || 'Could not save packing.');
+    } finally {
+      setSaveBusy(false);
     }
   }
 
