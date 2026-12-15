@@ -96,7 +96,7 @@
   function setField(id, value) {
     const el = document.getElementById(id);
     if (el) el.value = value == null ? '' : String(value);
-    if (id === 'customerCode') refreshCustomerSection(el ? el.value : value);
+    if (id === 'pickingNumber') refreshCustomerSection(el ? el.value : value);
   }
 
   function setOcrStatus(message) {
@@ -328,8 +328,8 @@
     customerNameDisplay.classList.toggle('is-found', true);
   }
 
-  function sectionFromCustomerCode(code) {
-    const raw = String(code == null ? '' : code)
+  function sectionFromPickingNumber(picking) {
+    const raw = String(picking == null ? '' : picking)
       .replace(/[\u200B-\u200D\uFEFF]/g, '')
       .trim();
     if (!raw) return '';
@@ -341,20 +341,19 @@
     return 'Other';
   }
 
-  function refreshCustomerSection(codeOverride) {
-    const codeEl = document.getElementById('customerCode');
+  function refreshCustomerSection(pickingOverride) {
+    const pickingEl = document.getElementById('pickingNumber');
     const sectionEl = document.getElementById('customerSection');
     // Ignore Event/objects from addEventListener (String(event) => "[object Event]" → Other)
-    const code = (typeof codeOverride === 'string' || typeof codeOverride === 'number')
-      ? String(codeOverride)
-      : (codeEl ? codeEl.value : '');
+    const picking = (typeof pickingOverride === 'string' || typeof pickingOverride === 'number')
+      ? String(pickingOverride)
+      : (pickingEl ? pickingEl.value : '');
     if (!sectionEl) return;
-    sectionEl.value = sectionFromCustomerCode(code);
+    sectionEl.value = sectionFromPickingNumber(picking);
   }
 
   async function lookupCustomerName(code) {
     const cleaned = String(code || '').trim();
-    refreshCustomerSection(cleaned);
     const token = ++customerLookupToken;
     if (!cleaned) {
       setCustomerNameDisplay('');
@@ -403,8 +402,8 @@
   function fillForm(data) {
     packingIdInput.value = data.id || '';
     setField('pickingNumber', data.pickingNumber);
+    refreshCustomerSection(data.pickingNumber);
     setField('customerCode', data.customerCode);
-    refreshCustomerSection(data.customerCode);
     setField('customerReference', data.customerReference);
     setField('soNumber', data.soNumber);
     setField('deliverToAddress', data.deliverToAddress);
@@ -448,10 +447,12 @@
 
   function applyParsedNote(parsed) {
     if (!parsed) return;
-    if (parsed.pickingNumber) setField('pickingNumber', parsed.pickingNumber);
+    if (parsed.pickingNumber) {
+      setField('pickingNumber', parsed.pickingNumber);
+      refreshCustomerSection(parsed.pickingNumber);
+    }
     if (parsed.customerCode) {
       setField('customerCode', parsed.customerCode);
-      refreshCustomerSection(parsed.customerCode);
       lookupCustomerName(parsed.customerCode);
     }
     if (parsed.customerReference) setField('customerReference', parsed.customerReference);
@@ -850,19 +851,25 @@
     }
   }
 
-  const customerCodeInput = document.getElementById('customerCode');
-  customerCodeInput?.addEventListener('input', () => {
-    refreshCustomerSection(customerCodeInput.value);
+  const pickingNumberInput = document.getElementById('pickingNumber');
+  pickingNumberInput?.addEventListener('input', () => {
+    refreshCustomerSection(pickingNumberInput.value);
   });
+  pickingNumberInput?.addEventListener('blur', () => {
+    refreshCustomerSection(pickingNumberInput.value);
+  });
+  pickingNumberInput?.addEventListener('change', () => {
+    refreshCustomerSection(pickingNumberInput.value);
+  });
+
+  const customerCodeInput = document.getElementById('customerCode');
   customerCodeInput?.addEventListener('blur', () => {
-    refreshCustomerSection(customerCodeInput.value);
     lookupCustomerName(customerCodeInput.value);
   });
   customerCodeInput?.addEventListener('change', () => {
-    refreshCustomerSection(customerCodeInput.value);
     lookupCustomerName(customerCodeInput.value);
   });
-  refreshCustomerSection(customerCodeInput?.value || '');
+  refreshCustomerSection(pickingNumberInput?.value || '');
 
   document.getElementById('transport')?.addEventListener('change', refreshTransportUi);
   document.getElementById('ausPostSize')?.addEventListener('change', refreshTransportUi);
