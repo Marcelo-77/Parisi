@@ -61,7 +61,7 @@ router.get(
   [
     queryValidator('pickingNumber').optional().trim(),
     queryValidator('customerCode').optional().trim(),
-    queryValidator('soNumber').optional().trim(),
+    queryValidator('transport').optional().trim(),
     queryValidator('packType').optional().trim(),
     queryValidator('trackingNumber').optional().trim(),
     queryValidator('uploadDate').optional().trim().isISO8601({ strict: true, strictSeparator: true })

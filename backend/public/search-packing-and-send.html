@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="warehouse-styles.css">
   <link rel="stylesheet" href="pesquisa-styles.css">
-  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215custname1">
+  <link rel="stylesheet" href="packing-and-send-styles.css?v=20261215photo1">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="search-packing-page">
@@ -41,8 +41,14 @@
               <input type="text" id="filterCustomer" maxlength="40" autocomplete="off">
             </div>
             <div class="form-group">
-              <label for="filterSo"><i class="fas fa-file-invoice"></i> SO Number</label>
-              <input type="text" id="filterSo" maxlength="40" autocomplete="off">
+              <label for="filterTransport"><i class="fas fa-shipping-fast"></i> Transport</label>
+              <select id="filterTransport">
+                <option value="">All</option>
+                <option value="allied">Allied</option>
+                <option value="australia_post">Australia Post</option>
+                <option value="fastway">Fastway</option>
+                <option value="others">Others</option>
+              </select>
             </div>
             <div class="form-group">
               <label for="filterType"><i class="fas fa-box"></i> Type</label>
@@ -129,6 +135,6 @@
     </div>
   </div>
 
-  <script src="search-packing-and-send-script.js?v=20261215excel1"></script>
+  <script src="search-packing-and-send-script.js?v=20261215photo1"></script>
 </body>
 </html>

@@ -150,7 +150,7 @@ ${dataRows}
     const map = {
       pickingNumber: fieldValue('filterPicking'),
       customerCode: fieldValue('filterCustomer'),
-      soNumber: fieldValue('filterSo'),
+      transport: fieldValue('filterTransport'),
       packType: fieldValue('filterType'),
       trackingNumber: fieldValue('filterTracking'),
       uploadDate: fieldValue('filterUploadDate')
@@ -218,10 +218,13 @@ ${dataRows}
   function renderViewDetails(data) {
     const items = Array.isArray(data.items) ? data.items : [];
     const freight = data.freightAmount != null ? Number(data.freightAmount).toFixed(2) : '—';
-    const photoHtml = data.photoUrl
-      ? `<div class="detail-section detail-section--full">
-           <h4><i class="fas fa-image"></i> Photo</h4>
-           <img src="${escapeHtml(data.photoUrl)}" alt="Packing photo" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid #e2e8f0;background:#fff">
+    const photoSrc = data.photoUrl && String(data.photoUrl).trim() ? String(data.photoUrl).trim() : '';
+    const photoHtml = photoSrc
+      ? `<div class="detail-section detail-section--full pwp-view-photo">
+           <h4><i class="fas fa-image"></i> Product Photo</h4>
+           <a class="pwp-view-photo-link" href="${escapeHtml(photoSrc)}" target="_blank" rel="noopener noreferrer" title="Open full size">
+             <img src="${escapeHtml(photoSrc)}" alt="Product photo" class="pwp-view-photo-img">
+           </a>
          </div>`
       : '';
 
@@ -247,6 +250,7 @@ ${dataRows}
 
     return `
       <div class="item-details-grid">
+        ${photoHtml}
         <div class="detail-section">
           <h4><i class="fas fa-hashtag"></i> Picking</h4>
           <p><strong>Picking No.:</strong> ${escapeHtml(data.pickingNumber || '—')}</p>
@@ -280,7 +284,6 @@ ${dataRows}
           <h4><i class="fas fa-ruler-combined"></i> Dimensions & Weight</h4>
           ${dimsHtml}
         </div>
-        ${photoHtml}
       </div>
     `;
   }
@@ -359,7 +362,7 @@ ${dataRows}
   }
 
   function clearFilters() {
-    ['filterPicking', 'filterCustomer', 'filterSo', 'filterType', 'filterTracking'].forEach((id) => {
+    ['filterPicking', 'filterCustomer', 'filterTransport', 'filterType', 'filterTracking'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });

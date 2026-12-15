@@ -285,6 +285,27 @@ body.search-packing-page #pwpViewDetails .detail-section p {
   line-height: 1.35;
   color: #334155;
 }
+body.search-packing-page #pwpViewDetails .pwp-view-photo {
+  text-align: center;
+  background: #fff;
+}
+body.search-packing-page #pwpViewDetails .pwp-view-photo-link {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+body.search-packing-page #pwpViewDetails .pwp-view-photo-img {
+  display: block;
+  max-width: min(100%, 420px);
+  max-height: 280px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  object-fit: contain;
+}
 @media (max-width: 768px) {
   body.search-packing-page #pwpViewDetails .item-details-grid {
     grid-template-columns: 1fr;
