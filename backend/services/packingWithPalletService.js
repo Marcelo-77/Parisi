@@ -194,9 +194,12 @@ async function list(filters = {}) {
     where.push(`p.customer_code ILIKE $${idx++}`);
     values.push(`%${String(filters.customerCode).trim()}%`);
   }
-  if (filters.soNumber) {
-    where.push(`p.so_number ILIKE $${idx++}`);
-    values.push(`%${String(filters.soNumber).trim()}%`);
+  if (filters.transport) {
+    const transport = normalizeTransport(filters.transport);
+    if (transport) {
+      where.push(`p.transport = $${idx++}`);
+      values.push(transport);
+    }
   }
   if (filters.packType) {
     const packType = normalizePackType(filters.packType);
