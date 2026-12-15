@@ -16,6 +16,17 @@ function ensurePhotoDir() {
   }
 }
 
+function hasStoredPhoto(row) {
+  if (!row) return false;
+  if (row.has_photo === true || row.has_photo === 't') return true;
+  if (row.photo_data != null && row.photo_data.length) return true;
+  return Boolean(row.photo_path && String(row.photo_path).trim());
+}
+
+function publicPhotoUrl(id) {
+  return `/api/packing-and-send/${id}/photo`;
+}
+
 function mapHeader(row) {
   if (!row) return null;
   return {
@@ -28,7 +39,7 @@ function mapHeader(row) {
     deliverToAddress: row.deliver_to_address,
     packType: row.pack_type,
     packCount: row.pack_count != null ? Number(row.pack_count) : null,
-    photoUrl: row.photo_path || null,
+    photoUrl: hasStoredPhoto(row) ? publicPhotoUrl(row.id) : null,
     trackingNumber: row.tracking_number,
     freightAmount: row.freight_amount != null ? Number(row.freight_amount) : null,
     transport: row.transport,
@@ -105,16 +116,33 @@ function normalizeItems(items) {
     );
 }
 
-function savePhotoDataUrl(dataUrl, packingId) {
+function parsePhotoDataUrl(dataUrl) {
   if (!dataUrl || typeof dataUrl !== 'string') return null;
   const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
   if (!match) return null;
-  const ext = match[1].includes('png') ? 'png' : match[1].includes('webp') ? 'webp' : 'jpg';
+  const mimeType = match[1];
+  const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
+  return {
+    mimeType,
+    ext,
+    buffer: Buffer.from(match[2], 'base64')
+  };
+}
+
+function writePhotoToDisk(packingId, parsed) {
+  if (!parsed?.buffer) return null;
   ensurePhotoDir();
-  const fileName = `${packingId}.${ext}`;
-  const fullPath = path.join(PHOTO_DIR, fileName);
-  fs.writeFileSync(fullPath, Buffer.from(match[2], 'base64'));
+  const fileName = `${packingId}.${parsed.ext || 'jpg'}`;
+  fs.writeFileSync(path.join(PHOTO_DIR, fileName), parsed.buffer);
   return `/uploads/packing-photos/${fileName}`;
+}
+
+function mimeFromPath(photoPath) {
+  const lower = String(photoPath || '').toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
 }
 
 /** Store photo only for Product. Never store Picking note photos. */
@@ -178,7 +206,24 @@ async function ensureTables() {
     ALTER TABLE ${TABLE}
     ADD COLUMN IF NOT EXISTS parcel_size VARCHAR(20)
   `);
+  await query(`
+    ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS photo_data BYTEA
+  `);
+  await query(`
+    ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS photo_mime VARCHAR(40)
+  `);
 }
+
+const HEADER_SELECT = `
+  p.id, p.picking_number, p.customer_code, p.customer_reference, p.so_number,
+  p.deliver_to_address, p.pack_type, p.pack_count, p.photo_path,
+  p.tracking_number, p.freight_amount, p.transport, p.parcel_size, p.notes,
+  p.created_by, p.created_at, p.updated_at,
+  (p.photo_data IS NOT NULL OR (p.photo_path IS NOT NULL AND BTRIM(p.photo_path) <> '')) AS has_photo,
+  c.cust_nm_customer AS customer_name
+`;
 
 async function list(filters = {}) {
   await ensureTables();
@@ -221,7 +266,7 @@ async function list(filters = {}) {
   }
 
   const sql = `
-    SELECT p.*, c.cust_nm_customer AS customer_name
+    SELECT ${HEADER_SELECT}
     FROM ${TABLE} p
     LEFT JOIN customer c
       ON p.customer_code IS NOT NULL
@@ -238,7 +283,7 @@ async function list(filters = {}) {
 async function getById(id) {
   await ensureTables();
   const header = await query(
-    `SELECT p.*, c.cust_nm_customer AS customer_name
+    `SELECT ${HEADER_SELECT}
      FROM ${TABLE} p
      LEFT JOIN customer c
        ON p.customer_code IS NOT NULL
@@ -255,6 +300,39 @@ async function getById(id) {
   );
   mapped.items = (items.rows || []).map(mapItem);
   return mapped;
+}
+
+async function getPhoto(id) {
+  await ensureTables();
+  const result = await query(
+    `SELECT photo_data, photo_mime, photo_path FROM ${TABLE} WHERE id = $1`,
+    [id]
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+
+  if (row.photo_data && row.photo_data.length) {
+    const buffer = Buffer.isBuffer(row.photo_data) ? row.photo_data : Buffer.from(row.photo_data);
+    return {
+      buffer,
+      mimeType: row.photo_mime || mimeFromPath(row.photo_path) || 'image/jpeg'
+    };
+  }
+
+  if (row.photo_path) {
+    const fileName = path.basename(String(row.photo_path));
+    if (fileName && !fileName.includes('..') && !fileName.startsWith('db:')) {
+      const fullPath = path.join(PHOTO_DIR, fileName);
+      if (fs.existsSync(fullPath)) {
+        return {
+          buffer: fs.readFileSync(fullPath),
+          mimeType: row.photo_mime || mimeFromPath(row.photo_path)
+        };
+      }
+    }
+  }
+
+  return null;
 }
 
 async function create(data, userKey) {
@@ -280,8 +358,19 @@ async function create(data, userKey) {
 
   const id = crypto.randomUUID();
   let photoPath = null;
+  let photoData = null;
+  let photoMime = null;
   if (shouldPersistPhoto(data)) {
-    photoPath = savePhotoDataUrl(data.photoDataUrl, id);
+    const parsed = parsePhotoDataUrl(data.photoDataUrl);
+    if (parsed) {
+      photoData = parsed.buffer;
+      photoMime = parsed.mimeType;
+      try {
+        photoPath = writePhotoToDisk(id, parsed);
+      } catch (_) {
+        photoPath = publicPhotoUrl(id);
+      }
+    }
   }
 
   const packCount = parseNumber(data.packCount) != null
@@ -294,9 +383,9 @@ async function create(data, userKey) {
     await client.query(
       `INSERT INTO ${TABLE} (
         id, picking_number, customer_code, customer_reference, so_number,
-        deliver_to_address, pack_type, pack_count, photo_path,
+        deliver_to_address, pack_type, pack_count, photo_path, photo_data, photo_mime,
         tracking_number, freight_amount, transport, parcel_size, notes, created_by
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
       [
         id,
         pickingNumber,
@@ -307,6 +396,8 @@ async function create(data, userKey) {
         packType,
         packCount,
         photoPath,
+        photoData,
+        photoMime,
         data.trackingNumber ? String(data.trackingNumber).trim().substring(0, 80) : null,
         parseNumber(data.freightAmount),
         transport,
@@ -371,9 +462,26 @@ async function update(id, data) {
     throw new Error('At least one dimension row is required.');
   }
 
-  let photoPath = existing.photoUrl;
+  const photoMeta = await query(
+    `SELECT photo_path, photo_mime FROM ${TABLE} WHERE id = $1`,
+    [id]
+  );
+  let photoPath = photoMeta.rows[0]?.photo_path || null;
+  let photoData = null;
+  let photoMime = photoMeta.rows[0]?.photo_mime || null;
+  let replacePhoto = false;
   if (shouldPersistPhoto(data)) {
-    photoPath = savePhotoDataUrl(data.photoDataUrl, id) || photoPath;
+    const parsed = parsePhotoDataUrl(data.photoDataUrl);
+    if (parsed) {
+      replacePhoto = true;
+      photoData = parsed.buffer;
+      photoMime = parsed.mimeType;
+      try {
+        photoPath = writePhotoToDisk(id, parsed) || photoPath;
+      } catch (_) {
+        photoPath = publicPhotoUrl(id);
+      }
+    }
   }
 
   const packCount = data.packCount != null
@@ -393,6 +501,8 @@ async function update(id, data) {
            pack_type = $7,
            pack_count = $8,
            photo_path = $9,
+           photo_data = CASE WHEN $15::boolean THEN $16::bytea ELSE photo_data END,
+           photo_mime = CASE WHEN $15::boolean THEN $17 ELSE photo_mime END,
            tracking_number = $10,
            freight_amount = $11,
            transport = $12,
@@ -430,7 +540,10 @@ async function update(id, data) {
         parcelSize,
         data.notes != null
           ? (String(data.notes).trim() || null)
-          : existing.notes
+          : existing.notes,
+        replacePhoto,
+        replacePhoto ? photoData : null,
+        replacePhoto ? photoMime : null
       ]
     );
 
@@ -462,12 +575,15 @@ async function remove(id) {
   const existing = await getById(id);
   if (!existing) throw new Error('Packing record not found.');
 
+  const meta = await query(`SELECT photo_path FROM ${TABLE} WHERE id = $1`, [id]);
+  const photoPath = meta.rows[0]?.photo_path || null;
+
   await query(`DELETE FROM ${TABLE} WHERE id = $1`, [id]);
 
-  if (existing.photoUrl) {
+  if (photoPath) {
     try {
-      const fileName = path.basename(String(existing.photoUrl));
-      if (fileName && !fileName.includes('..')) {
+      const fileName = path.basename(String(photoPath));
+      if (fileName && !fileName.includes('..') && !fileName.startsWith('db:')) {
         const fullPath = path.join(PHOTO_DIR, fileName);
         if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
       }
@@ -483,6 +599,7 @@ module.exports = {
   ensureTables,
   list,
   getById,
+  getPhoto,
   create,
   update,
   remove,
