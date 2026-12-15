@@ -151,11 +151,13 @@ ${dataRows}
 
   function formatUploadDate(value) {
     if (!value) return '—';
-    const raw = String(value);
-    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-      const [y, m, d] = raw.slice(0, 10).split('-');
+    const raw = String(value).trim();
+    // Date-only (YYYY-MM-DD) — use as calendar day, no TZ shift.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      const [y, m, d] = raw.split('-');
       return `${d}/${m}/${y}`;
     }
+    // Timestamps: format in the browser's local timezone (Australia for warehouse users).
     const parsed = new Date(raw);
     if (Number.isNaN(parsed.getTime())) return '—';
     const d = String(parsed.getDate()).padStart(2, '0');

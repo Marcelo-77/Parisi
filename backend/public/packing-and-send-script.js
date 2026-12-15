@@ -303,8 +303,9 @@
 
   function toDateInputValue(value) {
     if (!value) return todayLocalIsoDate();
-    const raw = String(value);
-    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+    const raw = String(value).trim();
+    // Date-only (YYYY-MM-DD) — keep as-is. Do not slice ISO timestamps (UTC day ≠ local day).
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
     const parsed = new Date(raw);
     if (Number.isNaN(parsed.getTime())) return todayLocalIsoDate();
     const y = parsed.getFullYear();
