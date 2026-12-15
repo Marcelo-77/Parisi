@@ -35,6 +35,19 @@ body.pwp-saving .container {
   pointer-events: none;
   user-select: none;
 }
+body.search-packing-page .pwp-results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+body.search-packing-page .pwp-result-count {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
 /* Search Packing: use full Search Product-style width */
 body.search-packing-page .container {
   max-width: min(100%, 1680px);

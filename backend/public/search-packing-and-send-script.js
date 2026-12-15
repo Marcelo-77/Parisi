@@ -338,6 +338,27 @@ ${dataRows}
     }
   }
 
+  function sumUnitCounts(rows) {
+    return (Array.isArray(rows) ? rows : []).reduce((acc, row) => {
+      acc.pallets += Number(row.palletCount) || 0;
+      acc.skids += Number(row.skidCount) || 0;
+      acc.boxes += Number(row.boxCount) || 0;
+      return acc;
+    }, { pallets: 0, skids: 0, boxes: 0 });
+  }
+
+  function setResultCount(rows) {
+    if (!resultCount) return;
+    const list = Array.isArray(rows) ? rows : [];
+    if (!list.length) {
+      resultCount.textContent = '(0)';
+      return;
+    }
+    const sums = sumUnitCounts(list);
+    resultCount.textContent =
+      `(${list.length}) · Pallets ${sums.pallets} · Skids ${sums.skids} · Boxes ${sums.boxes}`;
+  }
+
   async function search() {
     try {
       const qs = buildQuery();
@@ -348,15 +369,15 @@ ${dataRows}
       lastSearchResults = rows;
       if (!rows.length) {
         resultsBody.innerHTML = emptyRow('No packing records found.');
-        resultCount.textContent = '(0)';
+        setResultCount([]);
         return;
       }
       resultsBody.innerHTML = rows.map(renderRow).join('');
-      resultCount.textContent = `(${rows.length})`;
+      setResultCount(rows);
     } catch (error) {
       lastSearchResults = [];
       resultsBody.innerHTML = emptyRow(error.message || 'Search failed');
-      resultCount.textContent = '(0)';
+      setResultCount([]);
     }
   }
 
