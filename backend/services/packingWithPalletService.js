@@ -45,10 +45,21 @@ function mapHeader(row) {
     transport: row.transport,
     parcelSize: row.parcel_size || null,
     notes: row.notes,
-    createdBy: row.created_by,
+    createdBy: row.created_by || null,
+    createdByName: resolveCreatedByName(row),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
+}
+
+function resolveCreatedByName(row) {
+  if (!row) return null;
+  const fromJoin = row.created_by_name != null ? String(row.created_by_name).trim() : '';
+  if (fromJoin) return fromJoin;
+  const key = row.created_by != null ? String(row.created_by).trim() : '';
+  if (!key) return null;
+  if (key.toLowerCase() === 'root') return 'Root';
+  return key;
 }
 
 function mapItem(row) {
@@ -222,7 +233,21 @@ const HEADER_SELECT = `
   p.tracking_number, p.freight_amount, p.transport, p.parcel_size, p.notes,
   p.created_by, p.created_at, p.updated_at,
   (p.photo_data IS NOT NULL OR (p.photo_path IS NOT NULL AND BTRIM(p.photo_path) <> '')) AS has_photo,
-  c.cust_nm_customer AS customer_name
+  c.cust_nm_customer AS customer_name,
+  COALESCE(NULLIF(BTRIM(f.nome), ''), NULLIF(BTRIM(f.email), '')) AS created_by_name
+`;
+
+const HEADER_FROM = `
+  FROM ${TABLE} p
+  LEFT JOIN customer c
+    ON p.customer_code IS NOT NULL
+   AND TRIM(p.customer_code) <> ''
+   AND UPPER(TRIM(c.cust_cd_code)) = UPPER(TRIM(p.customer_code))
+  LEFT JOIN funcionarios f
+    ON p.created_by IS NOT NULL
+   AND TRIM(p.created_by) <> ''
+   AND LOWER(TRIM(p.created_by)) <> 'root'
+   AND f.id::text = TRIM(p.created_by)
 `;
 
 async function list(filters = {}) {
@@ -267,11 +292,7 @@ async function list(filters = {}) {
 
   const sql = `
     SELECT ${HEADER_SELECT}
-    FROM ${TABLE} p
-    LEFT JOIN customer c
-      ON p.customer_code IS NOT NULL
-     AND TRIM(p.customer_code) <> ''
-     AND UPPER(TRIM(c.cust_cd_code)) = UPPER(TRIM(p.customer_code))
+    ${HEADER_FROM}
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
     ORDER BY p.created_at DESC
     LIMIT 200
@@ -284,11 +305,7 @@ async function getById(id) {
   await ensureTables();
   const header = await query(
     `SELECT ${HEADER_SELECT}
-     FROM ${TABLE} p
-     LEFT JOIN customer c
-       ON p.customer_code IS NOT NULL
-      AND TRIM(p.customer_code) <> ''
-      AND UPPER(TRIM(c.cust_cd_code)) = UPPER(TRIM(p.customer_code))
+     ${HEADER_FROM}
      WHERE p.id = $1`,
     [id]
   );
