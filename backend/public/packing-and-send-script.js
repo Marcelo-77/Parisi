@@ -230,20 +230,20 @@
         </select>
       </div>
       <div>
-        <label>Length</label>
-        <input type="number" class="item-length" step="0.01" min="0">
+        <label title="Length"><span class="pwp-label-full">Length</span><span class="pwp-label-short">L</span></label>
+        <input type="number" class="item-length" step="0.01" min="0" aria-label="Length">
       </div>
       <div>
-        <label>Width</label>
-        <input type="number" class="item-width" step="0.01" min="0">
+        <label title="Width"><span class="pwp-label-full">Width</span><span class="pwp-label-short">W</span></label>
+        <input type="number" class="item-width" step="0.01" min="0" aria-label="Width">
       </div>
       <div>
-        <label>Height</label>
-        <input type="number" class="item-height" step="0.01" min="0">
+        <label title="Height"><span class="pwp-label-full">Height</span><span class="pwp-label-short">H</span></label>
+        <input type="number" class="item-height" step="0.01" min="0" aria-label="Height">
       </div>
       <div>
-        <label>Weight kg</label>
-        <input type="number" class="item-weight" step="0.01" min="0">
+        <label title="Weight kg"><span class="pwp-label-full">Weight kg</span><span class="pwp-label-short">kg</span></label>
+        <input type="number" class="item-weight" step="0.01" min="0" aria-label="Weight kg">
       </div>
       <button type="button" class="btn-icon item-remove" title="Remove"><i class="fas fa-trash"></i></button>
     `;
