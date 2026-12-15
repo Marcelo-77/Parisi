@@ -9,6 +9,7 @@ const PHOTO_DIR = path.join(__dirname, '..', 'uploads', 'packing-photos');
 const PACK_TYPES = new Set(['box', 'pallet', 'skid']);
 const TRANSPORTS = new Set(['allied', 'australia_post', 'fastway', 'others']);
 const AUS_POST_SIZES = new Set(['extra_small', 'small', 'medium', 'box']);
+const APP_TIMEZONE = String(process.env.APP_TIMEZONE || 'Australia/Sydney').trim() || 'Australia/Sydney';
 
 function ensurePhotoDir() {
   if (!fs.existsSync(PHOTO_DIR)) {
@@ -296,8 +297,9 @@ async function list(filters = {}) {
   if (filters.uploadDate) {
     const day = String(filters.uploadDate).trim().slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-      where.push(`p.created_at::date = $${idx++}::date`);
-      values.push(day);
+      // Compare calendar day in app timezone (UTC::date shifts to "yesterday" in Sydney evenings/mornings).
+      where.push(`(p.created_at AT TIME ZONE $${idx++})::date = $${idx++}::date`);
+      values.push(APP_TIMEZONE, day);
     }
   }
 
