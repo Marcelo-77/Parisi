@@ -674,6 +674,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let hasSearched = false;
 
+  function entryDateBoundIso(dateValue, endOfDay) {
+    const match = String(dateValue || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return '';
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const bound = endOfDay
+      ? new Date(year, month - 1, day, 23, 59, 59, 999)
+      : new Date(year, month - 1, day, 0, 0, 0, 0);
+    if (Number.isNaN(bound.getTime())) return '';
+    return bound.toISOString();
+  }
+
   async function loadRecords() {
     hasSearched = true;
     const params = new URLSearchParams();
@@ -686,8 +699,10 @@ document.addEventListener('DOMContentLoaded', () => {
       params.set('subcategoria', subcategoria);
     }
     if (filterSituation.value) params.set('siprSqNumber', filterSituation.value);
-    if (filterEntryFrom.value) params.set('entryFrom', new Date(filterEntryFrom.value).toISOString());
-    if (filterEntryTo.value) params.set('entryTo', new Date(filterEntryTo.value).toISOString());
+    const entryFrom = entryDateBoundIso(filterEntryFrom.value, false);
+    const entryTo = entryDateBoundIso(filterEntryTo.value, true);
+    if (entryFrom) params.set('entryFrom', entryFrom);
+    if (entryTo) params.set('entryTo', entryTo);
 
     try {
       const res = await fetch(`${API_LOCATION_PRODUCT}?${params}`);
