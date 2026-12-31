@@ -174,7 +174,17 @@
     window.DoubleYEnvironment = {
       key: key,
       config: config,
-      isNonProduction: Boolean(key)
+      isNonProduction: Boolean(key),
+      getConfig: function () {
+        return getEnvironmentConfig(resolvedEnvironmentKey);
+      },
+      whenReady: function (callback) {
+        if (typeof callback !== 'function') return;
+        callback({
+          key: resolvedEnvironmentKey,
+          config: getEnvironmentConfig(resolvedEnvironmentKey)
+        });
+      }
     };
 
     document.dispatchEvent(new CustomEvent('doubley:environment-ready', {
@@ -206,6 +216,25 @@
 
     applyNoIndex(config.noindex);
     dispatchEnvironmentReady(environmentKey, config);
+    if (environmentKey === 'development') {
+      loadDevelopmentPhoneEmulator();
+    }
+  }
+
+  function loadDevelopmentPhoneEmulator() {
+    const host = String(window.location.hostname || '').trim().toLowerCase();
+    if (host !== 'localhost' && host !== '127.0.0.1' && host !== '[::1]') return;
+    try {
+      if (window.self !== window.top) return;
+    } catch (error) {
+      return;
+    }
+    if (document.querySelector('script[data-dev-phone-emulator]')) return;
+    const script = document.createElement('script');
+    script.src = 'dev-phone-emulator.js?v=20261231phone2';
+    script.async = false;
+    script.setAttribute('data-dev-phone-emulator', '1');
+    document.body.appendChild(script);
   }
 
   window.DoubleYEnvironment = {
