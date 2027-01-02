@@ -1,49 +1,3 @@
-function setupHeaderDropdowns() {
-  const dropdowns = [
-    ['usersMenuBtn', 'usersDropdownMenu'],
-    ['productMenuBtn', 'productDropdownMenu'],
-    ['applicationsMenuBtn', 'applicationsDropdownMenu'],
-    ['locationMenuBtn', 'locationDropdownMenu'],
-    ['movementMenuBtn', 'movementDropdownMenu'],
-    ['pickingMenuBtn', 'pickingDropdownMenu'],
-    ['helpMenuBtn', 'helpDropdownMenu'],
-    ['customerMenuBtn', 'customerDropdownMenu']
-  ];
-  const buttons = {};
-  const menus = {};
-  dropdowns.forEach(([btnId, menuId]) => {
-    buttons[btnId] = document.getElementById(btnId);
-    menus[menuId] = document.getElementById(menuId);
-  });
-
-  function closeAll() {
-    Object.values(menus).forEach((el) => { if (el) el.setAttribute('aria-hidden', 'true'); });
-    Object.values(buttons).forEach((el) => { if (el) el.setAttribute('aria-expanded', 'false'); });
-  }
-
-  Object.keys(buttons).forEach((btnId) => {
-    const btn = buttons[btnId];
-    const menuId = btnId.replace('MenuBtn', 'DropdownMenu');
-    const menu = menus[menuId];
-    if (btn && menu) {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeAll();
-        const open = menu.getAttribute('aria-hidden') !== 'true';
-        menu.setAttribute('aria-hidden', open ? 'true' : 'false');
-        btn.setAttribute('aria-expanded', !open);
-      });
-    }
-  });
-
-  document.addEventListener('click', closeAll);
-
-  const newProductBtn = document.getElementById('newProductBtn');
-  const searchProductBtn = document.getElementById('searchProductBtn');
-  if (newProductBtn) newProductBtn.addEventListener('click', () => { window.location.href = 'warehouse.html?action=new'; });
-  if (searchProductBtn) searchProductBtn.addEventListener('click', () => { window.location.href = 'warehouse.html?action=search'; });
-}
-
 function setupPasswordToggles() {
   document.querySelectorAll('.toggle-password-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -95,7 +49,7 @@ async function loadLoggedUser() {
       if (infoEl) {
         infoEl.textContent = 'Signed in as root. Root account settings cannot be changed here.';
       }
-      if (form) form.style.display = 'none';
+      if (form) form.classList.add('is-root-account');
       return;
     }
 
@@ -150,8 +104,31 @@ function leaveChangePasswordPage() {
   window.location.href = 'warehouse.html';
 }
 
+function clearChangePasswordForm() {
+  ['currentPassword', 'newPassword', 'confirmPassword'].forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.value = '';
+    input.type = 'password';
+  });
+
+  document.querySelectorAll('.toggle-password-btn').forEach((btn) => {
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.classList.add('fa-eye');
+      icon.classList.remove('fa-eye-slash');
+    }
+    btn.setAttribute('aria-label', 'Show password');
+  });
+
+  hideMessage();
+  const currentInput = document.getElementById('currentPassword');
+  if (currentInput) currentInput.focus();
+}
+
 async function handleSubmit(event) {
   event.preventDefault();
+  if (event.currentTarget && event.currentTarget.classList.contains('is-root-account')) return;
   hideMessage();
 
   const currentPassword = document.getElementById('currentPassword').value;
@@ -223,4 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const form = document.getElementById('changePasswordForm');
   if (form) form.addEventListener('submit', handleSubmit);
+
+  const clearBtn = document.getElementById('clearPasswordBtn');
+  if (clearBtn) clearBtn.addEventListener('click', clearChangePasswordForm);
 });
