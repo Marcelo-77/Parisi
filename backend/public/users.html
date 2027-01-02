@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-        <script src="screen-display-boot.js?v=20261214menu1"></script>
-<meta charset="UTF-8">
+    <script src="screen-display-boot.js?v=20261214menu1"></script>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Double-Y Warehouse System - User Registration</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="warehouse-styles.css">
     <link rel="stylesheet" href="pesquisa-styles.css">
+    <link rel="stylesheet" href="users-styles.css?v=20270102users2">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body class="users-page">
@@ -44,167 +45,70 @@
             <div class="header-content">
                 <h1><i class="fas fa-warehouse"></i> Double-Y Warehouse System</h1>
                 <p class="header-search-users-label" id="headerPageLabel">User Registration</p>
-                <div class="header-actions">
-                    <div class="users-dropdown">
-                        <button type="button" class="btn btn-primary" id="usersMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-users"></i> Users <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="users-dropdown-menu" id="usersDropdownMenu" aria-hidden="true">
-                            <a href="users.html" class="dropdown-item" data-app="users.html"><i class="fas fa-user-plus"></i> New User</a>
-                            <a href="pesquisa.html" class="dropdown-item" data-app="pesquisa.html"><i class="fas fa-search"></i> Search User</a>
-                            <a href="change-password.html" class="dropdown-item" data-app="change-password.html"><i class="fas fa-key"></i> Change Password</a>
-                        </div>
-                    </div>
-                    <div class="customer-dropdown">
-                        <button type="button" class="btn btn-primary" id="customerMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-user"></i> Customer <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="customer-dropdown-menu" id="customerDropdownMenu" aria-hidden="true">
-                            <a href="customer.html" class="dropdown-item" data-app="customer.html"><i class="fas fa-plus"></i> New Customer</a>
-                            <a href="customer.html?mode=search" class="dropdown-item" data-app="customer.html"><i class="fas fa-search"></i> Search Customer</a>
-                        </div>
-                    </div>
-                    <div class="product-dropdown">
-                        <button type="button" class="btn btn-primary" id="productMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-box"></i> Product <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="product-dropdown-menu" id="productDropdownMenu" aria-hidden="true">
-                            <button type="button" id="newProductBtn" class="dropdown-item" data-app="warehouse.html"><i class="fas fa-plus"></i> New Product</button>
-                            <button type="button" id="searchProductBtn" class="dropdown-item" data-app="warehouse.html"><i class="fas fa-search"></i> Search Product</button>
-                            <a href="special-search-product.html" class="dropdown-item" data-app="special-search-product.html"><i class="fas fa-map"></i> Special Search Product</a>
-                        </div>
-                    </div>
-                    <div class="applications-dropdown">
-                        <button type="button" class="btn btn-primary" id="applicationsMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-window-restore"></i> Applications <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="applications-dropdown-menu" id="applicationsDropdownMenu" aria-hidden="true">
-                            <a href="applications.html" class="dropdown-item" data-app="applications.html"><i class="fas fa-plus"></i> New Applications</a>
-                            <a href="applications.html?mode=search" class="dropdown-item" data-app="applications.html"><i class="fas fa-search"></i> Search Applications</a>
-                            <a href="application_users.html" class="dropdown-item" data-app="application_users.html"><i class="fas fa-user-cog"></i> Application Users</a>
-                            <a href="upload-warehouse-map.html" class="dropdown-item" data-app="upload-warehouse-map.html"><i class="fas fa-upload"></i> Upload Warehouse Map</a>
-                        </div>
-                    </div>
-                    <div class="location-dropdown">
-                        <button type="button" class="btn btn-primary" id="locationMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-map-marker-alt"></i> Location <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="location-dropdown-menu" id="locationDropdownMenu" aria-hidden="true">
-                            <a href="location.html" class="dropdown-item" data-app="location.html"><i class="fas fa-plus"></i> New Location</a>
-                            <a href="location-search.html" class="dropdown-item" data-app="location-search.html"><i class="fas fa-search"></i> Search Location</a>
-                            <a href="location-product.html" class="dropdown-item" data-app="location-product.html"><i class="fas fa-boxes-stacked"></i> Location Product</a>
-                            <a href="log-location-product.html" class="dropdown-item" data-app="log-location-product.html"><i class="fas fa-history"></i> Log Location Product</a>
-                        </div>
-                    </div>
-                    <div class="movement-dropdown">
-                        <button type="button" class="btn btn-primary" id="movementMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-exchange-alt"></i> Movement <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="movement-dropdown-menu" id="movementDropdownMenu" aria-hidden="true">
-                            <a href="movement.html" class="dropdown-item" data-app="movement.html"><i class="fas fa-plus"></i> New Movement</a>
-                            <a href="movement.html?mode=search" class="dropdown-item" data-app="movement.html"><i class="fas fa-search"></i> Search Movement</a>
-                            <a href="movement-situation.html" class="dropdown-item" data-app="movement-situation.html"><i class="fas fa-stream"></i> Situation of the Movement</a>
-                        </div>
-                    </div>
-                    <div class="picking-dropdown">
-                        <button type="button" class="btn btn-primary" id="pickingMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-dolly"></i> Picking <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="picking-dropdown-menu" id="pickingDropdownMenu" aria-hidden="true">
-                            <a href="picking.html" class="dropdown-item" data-app="picking.html"><i class="fas fa-list"></i> Picking List</a>
-                            <a href="picking.html?mode=search" class="dropdown-item" data-app="picking.html"><i class="fas fa-search"></i> Order Sent for Picking</a>
-                            <a href="separation-picking.html" class="dropdown-item" data-app="separation-picking.html"><i class="fas fa-box-open"></i> Separation and Picking</a>
-                            <a href="double-checking.html" class="dropdown-item" data-app="double-checking.html"><i class="fas fa-clipboard-check"></i> Sent for Double Checking</a>
-                        </div>
-                    </div>
-                    <div class="help-dropdown">
-                        <button type="button" class="btn btn-primary" id="helpMenuBtn" aria-haspopup="true" aria-expanded="false">
-                            <i class="fas fa-circle-question"></i> Help <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="help-dropdown-menu" id="helpDropdownMenu" aria-hidden="true">
-                            <a href="help.html" class="dropdown-item" data-app="help.html"><i class="fas fa-book"></i> Help Center</a>
-                            <a href="help.html#modules" class="dropdown-item" data-app="help.html"><i class="fas fa-th-large"></i> System Modules</a>
-                            <a href="help.html#picking" class="dropdown-item" data-app="help.html"><i class="fas fa-dolly"></i> Picking Workflow</a>
-                            <a href="help.html#qrcode" class="dropdown-item" data-app="help.html"><i class="fas fa-qrcode"></i> Generate QR Code</a>
-                        </div>
-                    </div>
-                </div>
+                <div class="header-actions"></div>
             </div>
         </header>
 
-        <main class="main-content">
-            <div class="form-container">
-                <div class="form-header user-form-header">
-                    <div class="user-form-header-main">
-                        <div id="userHeaderPhotoWrap" class="user-header-photo-wrap" hidden aria-hidden="true">
-                            <img id="userHeaderPhotoImg" class="user-header-photo user-header-photo-img" src="" alt="" hidden>
-                            <div id="userHeaderPhotoInitials" class="user-header-photo user-header-photo-initials" hidden></div>
+        <main class="main-content system-settings-main">
+            <section class="system-settings-section">
+                <div class="system-settings-white-panel">
+                    <form id="funcionarioForm" class="funcionario-form" novalidate>
+                        <div class="users-intro">
+                            <div class="users-intro-main">
+                                <div id="userHeaderPhotoWrap" class="user-header-photo-wrap" hidden aria-hidden="true">
+                                    <img id="userHeaderPhotoImg" class="user-header-photo user-header-photo-img" src="" alt="" hidden>
+                                    <div id="userHeaderPhotoInitials" class="user-header-photo user-header-photo-initials" hidden></div>
+                                </div>
+                                <div class="users-intro-text">
+                                    <h2 id="formTitle"><i class="fas fa-user-plus"></i> User Registration</h2>
+                                    <p id="formSubtitle">Fill in the data below to register a new user.</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="user-form-header-text">
-                            <h2 id="formTitle"><i class="fas fa-user-plus"></i> New User</h2>
-                            <p id="formSubtitle">Fill in the data below to register a new user</p>
-                        </div>
-                    </div>
-                </div>
 
-                <form id="funcionarioForm" class="funcionario-form">
-                    <div id="userFieldPhotoWrap" class="user-profile-photo-wrap" hidden aria-hidden="true">
-                        <img id="userFieldPhotoImg" class="user-field-photo user-field-photo-img" src="" alt="" hidden>
-                        <div id="userFieldPhotoInitials" class="user-field-photo user-field-photo-initials" hidden></div>
-                    </div>
+                        <div class="users-card">
+                            <div class="users-card-head">
+                                <h3><i class="fas fa-id-card"></i> User details</h3>
+                                <span class="users-card-tag">Registration</span>
+                            </div>
 
-                    <div class="users-form-layout">
-                        <div class="users-form-main">
-                            <section class="users-form-section" aria-labelledby="usersSectionIdentity">
-                                <h3 class="users-form-section-title" id="usersSectionIdentity"><i class="fas fa-id-card"></i> Identity</h3>
-                                <div class="form-row">
+                            <div id="userFieldPhotoWrap" class="user-profile-photo-wrap" hidden aria-hidden="true">
+                                <img id="userFieldPhotoImg" class="user-field-photo user-field-photo-img" src="" alt="" hidden>
+                                <div id="userFieldPhotoInitials" class="user-field-photo user-field-photo-initials" hidden></div>
+                            </div>
+
+                            <div class="users-form-body">
+                                <div class="users-photo-panel form-group" id="photoFieldGroup">
+                                    <label for="photo"><i class="fas fa-camera"></i> User Photo</label>
+                                    <input type="file" id="photo" name="photo" accept="image/*" onchange="previewPhoto(event)">
+                                    <div id="photoPreview">
+                                        <img id="photoPreviewImg" src="" alt="Photo preview">
+                                    </div>
+                                    <span class="error-message" id="photo-error"></span>
+                                </div>
+                                <div class="users-grid">
                                     <div class="form-group">
-                                        <label for="nome">
-                                            <i class="fas fa-user"></i> Full Name *
-                                        </label>
-                                        <input type="text" id="nome" name="nome" required
-                                               placeholder="Enter full name"
-                                               minlength="2" maxlength="100">
+                                        <label for="nome"><i class="fas fa-user"></i> Full Name *</label>
+                                        <input type="text" id="nome" name="nome" required placeholder="Enter full name" minlength="2" maxlength="100">
                                         <span class="error-message" id="nome-error"></span>
                                     </div>
                                     <div class="form-group">
-                                        <label for="email">
-                                            <i class="fas fa-envelope"></i> Email *
-                                        </label>
-                                        <input type="email" id="email" name="email" required
-                                               placeholder="exemplo@empresa.com">
+                                        <label for="email"><i class="fas fa-envelope"></i> Email *</label>
+                                        <input type="email" id="email" name="email" required placeholder="exemplo@empresa.com">
                                         <span class="error-message" id="email-error"></span>
                                     </div>
-                                </div>
-                                <div class="form-row">
                                     <div class="form-group">
-                                        <label for="telefone">
-                                            <i class="fas fa-phone"></i> Phone *
-                                        </label>
-                                        <input type="tel" id="telefone" name="telefone" required
-                                               placeholder="04 1234 5678"
-                                               minlength="10" maxlength="20">
+                                        <label for="telefone"><i class="fas fa-phone"></i> Phone *</label>
+                                        <input type="tel" id="telefone" name="telefone" required placeholder="04 1234 5678" minlength="10" maxlength="20">
                                         <span class="error-message" id="telefone-error"></span>
                                     </div>
                                     <div class="form-group">
-                                        <label for="cargo">
-                                            <i class="fas fa-briefcase"></i> Position *
-                                        </label>
-                                        <input type="text" id="cargo" name="cargo" required
-                                               placeholder="Ex: Developer, Analyst"
-                                               minlength="2" maxlength="50">
+                                        <label for="cargo"><i class="fas fa-briefcase"></i> Position *</label>
+                                        <input type="text" id="cargo" name="cargo" required placeholder="Ex: Developer, Analyst" minlength="2" maxlength="50">
                                         <span class="error-message" id="cargo-error"></span>
                                     </div>
-                                </div>
-                            </section>
-
-                            <section class="users-form-section" aria-labelledby="usersSectionOrg">
-                                <h3 class="users-form-section-title" id="usersSectionOrg"><i class="fas fa-building"></i> Organization</h3>
-                                <div class="form-row form-row-3">
                                     <div class="form-group">
-                                        <label for="departamento">
-                                            <i class="fas fa-building"></i> Department *
-                                        </label>
+                                        <label for="departamento"><i class="fas fa-building"></i> Department *</label>
                                         <select id="departamento" name="departamento" required>
                                             <option value="">Select department</option>
                                             <option value="TI">Information Technology</option>
@@ -221,50 +125,32 @@
                                         <span class="error-message" id="departamento-error"></span>
                                     </div>
                                     <div class="form-group">
-                                        <label for="companyId">
-                                            <i class="fas fa-industry"></i> Company of the User *
-                                        </label>
+                                        <label for="companyId"><i class="fas fa-industry"></i> Company of the User *</label>
                                         <select id="companyId" name="companyId" required>
                                             <option value="">Select company</option>
                                         </select>
                                         <span class="error-message" id="companyId-error"></span>
                                     </div>
                                     <div class="form-group">
-                                        <label for="sector">
-                                            <i class="fas fa-warehouse"></i> Warehouse Sector
-                                        </label>
+                                        <label for="sector"><i class="fas fa-warehouse"></i> Warehouse Sector</label>
                                         <select id="sector" name="sector">
                                             <option value="">No sector</option>
                                         </select>
                                         <span class="error-message" id="sector-error"></span>
                                     </div>
-                                </div>
-                            </section>
-
-                            <section class="users-form-section" aria-labelledby="usersSectionAccount">
-                                <h3 class="users-form-section-title" id="usersSectionAccount"><i class="fas fa-shield-alt"></i> Account</h3>
-                                <div class="form-row form-row-3 users-account-row">
                                     <div class="form-group" id="passwordFieldGroup">
-                                        <label for="password" id="passwordLabel">
-                                            <i class="fas fa-lock"></i> Password *
-                                        </label>
-                                        <input type="password" id="password" name="password" required
-                                               placeholder="Enter a secure password"
-                                               minlength="6" maxlength="100" autocomplete="new-password">
+                                        <label for="password" id="passwordLabel"><i class="fas fa-lock"></i> Password *</label>
+                                        <input type="password" id="password" name="password" required placeholder="Enter a secure password" minlength="6" maxlength="100" autocomplete="new-password">
                                         <span class="error-message" id="password-error"></span>
                                     </div>
-                                    <div class="form-group">
-                                        <label for="dataAdmissao">
-                                            <i class="fas fa-calendar-alt"></i> Hire Date
-                                        </label>
+                                    <div class="form-group users-half">
+                                        <label for="dataAdmissao"><i class="fas fa-calendar-alt"></i> Hire Date</label>
                                         <input type="date" id="dataAdmissao" name="dataAdmissao">
                                         <span class="error-message" id="dataAdmissao-error"></span>
                                     </div>
-                                    <div class="form-group users-form-status-group">
-                                        <label for="ativo">
-                                            <i class="fas fa-toggle-on"></i> Status
-                                        </label>
-                                        <div class="toggle-container users-form-toggle">
+                                    <div class="form-group users-half">
+                                        <label for="ativo"><i class="fas fa-toggle-on"></i> Status</label>
+                                        <div class="toggle-container">
                                             <input type="checkbox" id="ativo" name="ativo" checked>
                                             <label for="ativo" class="toggle-label">
                                                 <span class="toggle-text">Active</span>
@@ -272,82 +158,34 @@
                                         </div>
                                     </div>
                                 </div>
-                            </section>
+                            </div>
                         </div>
 
-                        <aside class="users-form-aside" id="photoFieldGroup" aria-labelledby="usersSectionPhoto">
-                            <h3 class="users-form-section-title" id="usersSectionPhoto"><i class="fas fa-camera"></i> Photo</h3>
-                            <div class="form-group users-form-photo-group">
-                                <label for="photo" class="visually-hidden">User Photo</label>
-                                <input type="file" id="photo" name="photo" accept="image/*"
-                                       onchange="previewPhoto(event)">
-                                <div id="photoPreview" class="users-photo-preview" style="display: none;">
-                                    <img id="photoPreviewImg" src="" alt="Photo preview">
-                                </div>
-                                <p class="users-form-photo-hint">Optional. JPG or PNG.</p>
-                                <span class="error-message" id="photo-error"></span>
-                            </div>
-                        </aside>
-                    </div>
-
-                    <div class="form-actions" id="formActionsEdit">
-                        <button type="button" id="closeUserFormBtn" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Close
-                        </button>
-                        <button type="button" id="limparBtn" class="btn btn-secondary">
-                            <i class="fas fa-eraser"></i> Clear
-                        </button>
-                        <button type="submit" id="salvarBtn" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Register User
-                        </button>
-                    </div>
-                    <div class="form-actions" id="formActionsView" style="display: none;">
-                        <a href="pesquisa.html" class="btn btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Back to Search
-                        </a>
-                        <a href="#" id="viewEditBtn" class="btn btn-primary">
-                            <i class="fas fa-edit"></i> Edit User
-                        </a>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Modal de sucesso -->
-            <div id="successModal" class="modal">
-                <div class="modal-content">
-                    <div class="modal-header success">
-                        <i class="fas fa-check-circle"></i>
-                        <h3>Employee Registered!</h3>
-                    </div>
-                    <div class="modal-body">
-                        <p>The employee has been successfully registered in the system.</p>
-                        <div id="funcionarioInfo" class="funcionario-info"></div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" id="fecharModal" class="btn btn-primary">
-                            <i class="fas fa-check"></i> OK
-                        </button>
-                    </div>
+                        <div class="users-actions" id="formActionsEdit">
+                            <button type="button" id="limparBtn" class="btn btn-clear">
+                                <i class="fas fa-eraser"></i> Clear
+                            </button>
+                            <button type="button" id="closeUsersBtn" class="btn btn-close location-page-close-btn">
+                                <i class="fas fa-door-open"></i> Close
+                            </button>
+                            <button type="submit" id="salvarBtn" class="btn btn-save">
+                                <i class="fas fa-save"></i> Register User
+                            </button>
+                        </div>
+                        <div class="users-actions" id="formActionsView" style="display: none;">
+                            <a href="pesquisa.html" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Search
+                            </a>
+                            <a href="#" id="viewEditBtn" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Edit User
+                            </a>
+                            <button type="button" id="closeUsersViewBtn" class="btn btn-close location-page-close-btn">
+                                <i class="fas fa-door-open"></i> Close
+                            </button>
+                        </div>
+                    </form>
                 </div>
-            </div>
-
-            <!-- Modal de erro -->
-            <div id="errorModal" class="modal">
-                <div class="modal-content">
-                    <div class="modal-header error">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <h3>Registration Error</h3>
-                    </div>
-                    <div class="modal-body">
-                        <p id="errorMessage">An error occurred while registering the user.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" id="fecharErrorModal" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Close
-                        </button>
-                    </div>
-                </div>
-            </div>
+            </section>
         </main>
 
         <footer class="footer">
@@ -355,7 +193,43 @@
         </footer>
     </div>
 
+    <div id="successModal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header success">
+                <i class="fas fa-check-circle"></i>
+                <h3>Employee Registered!</h3>
+            </div>
+            <div class="modal-body">
+                <p>The employee has been successfully registered in the system.</p>
+                <div id="funcionarioInfo" class="funcionario-info"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="fecharModal" class="btn btn-primary">
+                    <i class="fas fa-check"></i> OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="errorModal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Registration Error</h3>
+            </div>
+            <div class="modal-body">
+                <p id="errorMessage">An error occurred while registering the user.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="fecharErrorModal" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="section-options.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js?v=20270102users2"></script>
+    <script src="location-page-close.js"></script>
 </body>
 </html>

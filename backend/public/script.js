@@ -217,13 +217,16 @@ function hideUserFieldPhoto() {
     );
 }
 
+function rememberEnglishLabel(el, english) {
+    if (!el || !english) return;
+    el.setAttribute('data-ssd-en', english);
+}
+
 function setFormActionsMode(mode) {
     const editActions = document.getElementById('formActionsEdit');
     const viewActions = document.getElementById('formActionsView');
-    const closeBtn = document.getElementById('closeUserFormBtn');
     if (editActions) editActions.style.display = mode === 'view' ? 'none' : '';
     if (viewActions) viewActions.style.display = mode === 'view' ? '' : 'none';
-    if (closeBtn) closeBtn.style.display = mode === 'edit' ? '' : 'none';
     document.body.classList.toggle('users-view-mode', mode === 'view');
     document.body.classList.toggle('users-edit-mode', mode === 'edit');
 }
@@ -284,9 +287,11 @@ function populateFormFromUser(user) {
     const photoPreviewImg = document.getElementById('photoPreviewImg');
     if (existingPhoto && photoPreview && photoPreviewImg) {
         photoPreviewImg.src = existingPhoto;
-        photoPreview.style.display = 'block';
+        photoPreview.style.display = 'flex';
+        photoPreview.classList.add('is-visible');
     } else if (photoPreview && photoPreviewImg) {
         photoPreview.style.display = 'none';
+        photoPreview.classList.remove('is-visible');
         photoPreviewImg.src = '';
     }
 }
@@ -309,13 +314,25 @@ function setCreateMode() {
         passwordInput.required = true;
         passwordInput.placeholder = 'Enter a secure password';
     }
-    if (passwordLabel) passwordLabel.innerHTML = '<i class="fas fa-lock"></i> Password *';
+    if (passwordLabel) {
+        passwordLabel.innerHTML = '<i class="fas fa-lock"></i> Password *';
+        rememberEnglishLabel(passwordLabel, 'Password *');
+    }
     const formTitle = document.getElementById('formTitle');
     const formSubtitle = document.getElementById('formSubtitle');
-    if (formTitle) formTitle.innerHTML = '<i class="fas fa-user-plus"></i> New User';
-    if (formSubtitle) formSubtitle.textContent = 'Fill in the data below to register a new user';
+    if (formTitle) {
+        formTitle.innerHTML = '<i class="fas fa-user-plus"></i> User Registration';
+        rememberEnglishLabel(formTitle, 'User Registration');
+    }
+    if (formSubtitle) {
+        formSubtitle.textContent = 'Fill in the data below to register a new user.';
+        rememberEnglishLabel(formSubtitle, 'Fill in the data below to register a new user.');
+    }
     const headerPageLabel = document.getElementById('headerPageLabel');
-    if (headerPageLabel) headerPageLabel.textContent = 'User Registration';
+    if (headerPageLabel) {
+        headerPageLabel.textContent = 'User Registration';
+        rememberEnglishLabel(headerPageLabel, 'User Registration');
+    }
     document.title = 'Double-Y Warehouse System - User Registration';
     hideUserHeaderPhoto();
     hideUserFieldPhoto();
@@ -328,7 +345,7 @@ function setCreateMode() {
 function scrollUsersEditIntoView() {
     requestAnimationFrame(() => {
         window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-        const formContainer = document.querySelector('.users-page .form-container');
+        const formContainer = document.querySelector('.users-page .users-card, .users-page .form-container');
         if (formContainer) {
             formContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -347,13 +364,26 @@ function setEditMode(user) {
         passwordInput.value = '';
         passwordInput.placeholder = 'Leave blank to keep current password';
     }
-    if (passwordLabel) passwordLabel.innerHTML = '<i class="fas fa-lock"></i> Password (optional)';
+    if (passwordLabel) {
+        passwordLabel.innerHTML = '<i class="fas fa-lock"></i> Password (optional)';
+        rememberEnglishLabel(passwordLabel, 'Password (optional)');
+    }
     const formTitle = document.getElementById('formTitle');
     const formSubtitle = document.getElementById('formSubtitle');
-    if (formTitle) formTitle.innerHTML = '<i class="fas fa-user-edit"></i> Edit User';
-    if (formSubtitle) formSubtitle.textContent = user.nome ? `Updating ${user.nome}` : 'Update the user data below and click Save Changes';
+    if (formTitle) {
+        formTitle.innerHTML = '<i class="fas fa-user-edit"></i> Edit User';
+        rememberEnglishLabel(formTitle, 'Edit User');
+    }
+    if (formSubtitle) {
+        const subtitle = user.nome ? `Updating ${user.nome}` : 'Update the user data below and click Save Changes';
+        formSubtitle.textContent = subtitle;
+        rememberEnglishLabel(formSubtitle, subtitle);
+    }
     const headerPageLabel = document.getElementById('headerPageLabel');
-    if (headerPageLabel) headerPageLabel.textContent = 'Edit User';
+    if (headerPageLabel) {
+        headerPageLabel.textContent = 'Edit User';
+        rememberEnglishLabel(headerPageLabel, 'Edit User');
+    }
     document.title = 'Double-Y Warehouse System - Edit User';
 
     populateFormFromUser(user);
@@ -375,13 +405,26 @@ function setViewMode(user) {
         passwordInput.required = false;
         passwordInput.value = '';
     }
-    if (passwordLabel) passwordLabel.innerHTML = '<i class="fas fa-lock"></i> Password';
+    if (passwordLabel) {
+        passwordLabel.innerHTML = '<i class="fas fa-lock"></i> Password';
+        rememberEnglishLabel(passwordLabel, 'Password');
+    }
     const formTitle = document.getElementById('formTitle');
     const formSubtitle = document.getElementById('formSubtitle');
-    if (formTitle) formTitle.innerHTML = '<i class="fas fa-eye"></i> View User';
-    if (formSubtitle) formSubtitle.textContent = user.nome || 'Employee details (view only)';
+    if (formTitle) {
+        formTitle.innerHTML = '<i class="fas fa-eye"></i> View User';
+        rememberEnglishLabel(formTitle, 'View User');
+    }
+    if (formSubtitle) {
+        const subtitle = user.nome || 'Employee details (view only)';
+        formSubtitle.textContent = subtitle;
+        rememberEnglishLabel(formSubtitle, subtitle);
+    }
     const headerPageLabel = document.getElementById('headerPageLabel');
-    if (headerPageLabel) headerPageLabel.textContent = 'View User';
+    if (headerPageLabel) {
+        headerPageLabel.textContent = 'View User';
+        rememberEnglishLabel(headerPageLabel, 'View User');
+    }
     document.title = 'Double-Y Warehouse System - View User';
 
     populateFormFromUser(user);
@@ -431,8 +474,10 @@ function updateSubmitButton(isEdit) {
     if (!salvarBtn) return;
     if (isEdit) {
         salvarBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+        rememberEnglishLabel(salvarBtn, 'Save Changes');
     } else {
         salvarBtn.innerHTML = '<i class="fas fa-save"></i> Register User';
+        rememberEnglishLabel(salvarBtn, 'Register User');
     }
 }
 
@@ -444,12 +489,6 @@ function setupEventListeners() {
     // Limpar formulário
     limparBtn.addEventListener('click', limparFormulario);
 
-    const closeUserFormBtn = document.getElementById('closeUserFormBtn');
-    if (closeUserFormBtn) {
-        closeUserFormBtn.addEventListener('click', () => {
-            window.location.href = 'pesquisa.html';
-        });
-    }
     
     // Fechar modais
     fecharModal.addEventListener('click', () => closeModal(successModal));
@@ -814,7 +853,8 @@ function limparFormulario() {
     const photoPreviewImg = document.getElementById('photoPreviewImg');
     if (photoPreview) {
         photoPreview.style.display = 'none';
-        photoPreviewImg.src = '';
+        photoPreview.classList.remove('is-visible');
+        if (photoPreviewImg) photoPreviewImg.src = '';
     }
     
     // Limpar todos os erros
@@ -853,7 +893,8 @@ function previewPhoto(event) {
         const reader = new FileReader();
         reader.onload = function(e) {
             previewImg.src = e.target.result;
-            preview.style.display = 'block';
+            preview.style.display = 'flex';
+            preview.classList.add('is-visible');
             if (editingUserId) {
                 const nome = document.getElementById('nome')?.value || '';
                 updateUserHeaderPhoto(e.target.result, nome);
@@ -863,6 +904,7 @@ function previewPhoto(event) {
         clearFieldError('photo');
     } else {
         preview.style.display = 'none';
+        preview.classList.remove('is-visible');
         previewImg.src = '';
     }
 }
